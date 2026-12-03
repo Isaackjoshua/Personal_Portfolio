@@ -351,11 +351,16 @@ html, body {
 
 /* ---- layers -------------------------------------------------------------- */
 
+/* 100lvh, not 100vh/dvh: on phones the visible height changes as the address
+   bar slides, and a canvas tied to it would be resized (and cleared) on
+   every scroll. The large viewport height stays put. */
 .pf-net {
   position: fixed;
-  inset: 0;
-  width: 100vw;
+  top: 0;
+  left: 0;
+  width: 100%;
   height: 100vh;
+  height: 100lvh;
   display: block;
   z-index: 0;
   pointer-events: none;

@@ -163,9 +163,14 @@ export function NeuralNet() {
     });
 
     const resize = () => {
-      const dpr = window.devicePixelRatio || 1;
-      w = canvas.clientWidth;
-      h = canvas.clientHeight;
+      // Capped at 2x: past that the extra pixels cost frames on phones and
+      // nothing visible is gained.
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const cw = canvas.clientWidth,
+        ch = canvas.clientHeight;
+      if (cw === w && ch === h && canvas.width === Math.round(cw * dpr)) return;
+      w = cw;
+      h = ch;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -185,8 +190,17 @@ export function NeuralNet() {
 
     const step = (dt: number, t: number, frame: number) => {
       const vh = window.innerHeight || h,
-        sy = window.scrollY || 0,
-        narrow = w < 1100;
+        sy = window.scrollY || 0;
+
+      // Layout. With room beside the 760px text column the net sits in that
+      // space, full strength; otherwise it moves behind the text, faint, and
+      // drops the floating label. The size follows the room it has, so the
+      // net never overflows a mid-size window or crowds a phone.
+      const pad = framePad(w);
+      const colRight = pad + Math.min(760, w - pad * 2);
+      const free = w - pad - colRight;
+      const side = free >= 380;
+      const narrow = !side;
 
       // Where the scroll sits between section anchors: hold on a neuron, then
       // travel to the next. Every hand-off uses the same scroll distance,
@@ -219,11 +233,13 @@ export function NeuralNet() {
         zm == null
           ? 1
           : zm + (1 + (narrow ? 0.15 : 0.34) * hold - zm) * Math.min(1, dt * 4);
-      const f = Math.min(w * 0.95, h * 1.7) * (narrow ? 0.95 : 1.12) * zm;
-      const pad = framePad(w);
-      const cr = narrow ? 0 : pad + 760;
-      const Fx = narrow ? w * 0.62 : cr + (w - pad - cr) * 0.45,
-        Fy = h * (narrow ? 0.32 : 0.5);
+      const base = Math.min(w * 0.95, h * 1.7);
+      const f = side
+        ? base * 1.12 * Math.max(0.7, Math.min(1, free / 552)) * zm
+        : base * (w < 600 ? 0.9 : 0.95) * zm;
+      const cr = side ? colRight : 0;
+      const Fx = side ? cr + free * 0.45 : w * (w < 600 ? 0.58 : 0.62),
+        Fy = h * (side ? 0.5 : w > h ? 0.42 : 0.3);
       const lerp = (a: number, b: number) => a + (b - a) * k;
       const nA = g.nodes[TA.node],
         nB = g.nodes[TB.node];
@@ -256,7 +272,10 @@ export function NeuralNet() {
       const op = e * (narrow ? 0.35 : 1);
       canvas.style.opacity = op.toFixed(3);
       if (op < 0.01) {
-        if (labelRef.current) labelRef.current.style.opacity = "0";
+        if (labelRef.current) {
+          labelRef.current.style.opacity = "0";
+          labelRef.current.style.display = "none";
+        }
         return;
       }
 
@@ -310,13 +329,18 @@ export function NeuralNet() {
       if (lab) {
         const ls = 0.78 + 0.32 * hold,
           off = 13 * (1 + 0.5 * hold) * fn.s + 22;
-        lab.style.left = fn.sx + off + "px";
+        // Keep the label on screen: flip it to the node's left when the right
+        // edge would cut it off.
+        const lw = lab.offsetWidth * ls;
+        const right = fn.sx + off + lw <= w - pad;
+        lab.style.display = labelOp > 0.01 ? "" : "none";
+        lab.style.left = (right ? fn.sx + off : fn.sx - off - lw) + "px";
         lab.style.top = fn.sy + "px";
         lab.style.opacity = labelOp.toFixed(3);
         lab.style.transform = "translateY(-50%) scale(" + ls.toFixed(3) + ")";
       }
 
-      acc += dt * cfg.pulse;
+      acc += dt * cfg.pulse * (side ? 1 : 0.6);
       while (acc > 1) {
         acc -= 1;
         const src = g.byLayer[0][Math.floor(Math.random() * g.byLayer[0].length)],
