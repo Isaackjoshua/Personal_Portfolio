@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeftIcon } from "@phosphor-icons/react/ssr";
+import { TechIcon } from "@/components/portfolio/icons";
+import { Arrow, Chips, Page, PageIntro, SectionHead } from "@/components/portfolio/primitives";
 import { ProjectStatus } from "@/components/projects/project-card";
 import { ProjectNav } from "@/components/projects/project-nav";
-import { ButtonLink } from "@/components/ui/button";
-import { GithubIcon } from "@/components/ui/icons";
-import { Reveal } from "@/components/ui/reveal";
-import { Tag } from "@/components/ui/tag";
-import { TerminalWindow } from "@/components/ui/terminal";
+import { stackChips } from "@/components/projects/stack";
 import { getProject, projects } from "@/lib/data/projects";
 import { siteConfig } from "@/lib/site";
 import { jsonLd } from "@/lib/utils";
@@ -45,14 +44,17 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-function MetaRow({ label, children }: { label: string; children: React.ReactNode }) {
+/**
+ * A run-log line is "key ▸ value" (or a free-form line): the key takes the
+ * readout's amber.
+ */
+function ReadoutLine({ line }: { line: string }) {
+  const at = line.indexOf("▸");
+  if (at === -1) return <span>{line}</span>;
   return (
-    <div className="flex flex-col gap-1 border-b border-line-soft py-3 last:border-b-0 sm:flex-row sm:items-baseline sm:gap-4">
-      <dt className="w-24 shrink-0 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-faint">
-        {label}
-      </dt>
-      <dd className="min-w-0 text-sm text-fg">{children}</dd>
-    </div>
+    <span>
+      <span className="pf-whois-key">{line.slice(0, at).trim()}</span> ▸ {line.slice(at + 1).trim()}
+    </span>
   );
 }
 
@@ -117,8 +119,14 @@ export default async function ProjectPage({ params }: Params) {
     },
   };
 
+  const facts = [
+    { key: "Role", value: project.role },
+    { key: "Domain", value: project.domain },
+    { key: "Year", value: project.year },
+  ];
+
   return (
-    <article className="pb-24">
+    <article>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd) }}
@@ -128,152 +136,120 @@ export default async function ProjectPage({ params }: Params) {
         dangerouslySetInnerHTML={{ __html: jsonLd(projectJsonLd) }}
       />
 
-      <header className="relative overflow-hidden border-b border-line-soft">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 grid-field mask-fade opacity-50"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[42rem] -translate-x-1/2 rounded-full bg-accent/8 blur-[100px]"
-        />
+      <Page>
+        <Link
+          href="/projects"
+          className="inline-flex items-center gap-1.5 self-start text-[13px] text-faint no-underline hover:text-accent"
+        >
+          <ArrowLeftIcon size={13} aria-hidden="true" />
+          All projects
+        </Link>
 
-        <div className="container-wide relative pt-32 pb-14 sm:pt-40 sm:pb-16">
-          <Reveal>
-            <Link
-              href="/projects"
-              className="inline-flex items-center gap-1.5 font-mono text-xs text-faint transition-colors hover:text-accent"
-            >
-              <ArrowLeft className="size-3.5" strokeWidth={1.75} aria-hidden />
-              All projects
-            </Link>
-
-            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-muted">
-              <span>{project.domain}</span>
-              <span aria-hidden className="text-line">
-                /
-              </span>
-              <span className="text-faint">{project.year}</span>
-              <ProjectStatus status={project.status} />
-            </div>
-
-            <h1 className="mt-4 text-4xl text-gradient sm:text-5xl lg:text-6xl">
-              {project.name}
-            </h1>
-
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
-              {project.summary}
-            </p>
-          </Reveal>
-        </div>
-      </header>
-
-      <div className="container-wide pt-14 sm:pt-16">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
-          <div className="min-w-0">
-            <Reveal>
-              <p className="text-base leading-relaxed text-muted">
-                {project.description}
-              </p>
-            </Reveal>
-
-            <Reveal delay={0.06} className="mt-10">
-              <TerminalWindow
-                title={`${project.slug} — bash`}
-                command={project.terminal.command}
-                output={project.terminal.output}
-              />
-            </Reveal>
-
-            <section className="mt-14">
-              <Reveal>
-                <p className="eyebrow">{"// engineering notes"}</p>
-                <h2 className="mt-3 text-2xl text-gradient sm:text-3xl">
-                  Decisions behind it
-                </h2>
-              </Reveal>
-
-              <ol className="mt-8 space-y-8">
-                {project.highlights.map((highlight, index) => (
-                  <Reveal
-                    as="li"
-                    key={highlight.title}
-                    delay={index * 0.05}
-                    className="relative border-l border-line pl-6"
-                  >
-                    <span
-                      aria-hidden
-                      className="absolute -left-px top-1.5 h-6 w-px bg-accent"
-                    />
-                    <p className="font-mono text-[0.6875rem] tracking-[0.14em] text-faint">
-                      {String(index + 1).padStart(2, "0")}
-                    </p>
-                    <h3 className="mt-2 text-lg text-fg">{highlight.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-muted">
-                      {highlight.body}
-                    </p>
-                  </Reveal>
-                ))}
-              </ol>
-            </section>
+        <PageIntro kicker={`${project.domain} · ${project.year}`} title={project.name} lede={project.summary}>
+          <div className="mt-1">
+            <ProjectStatus status={project.status} />
           </div>
+        </PageIntro>
 
-          <aside className="lg:sticky lg:top-24 lg:self-start">
-            <Reveal delay={0.08}>
-              <div className="rounded-xl border border-line bg-surface/50 p-6">
-                <p className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-accent">
-                  Project
-                </p>
-
-                <dl className="mt-4">
-                  <MetaRow label="Role">{project.role}</MetaRow>
-                  <MetaRow label="Year">{project.year}</MetaRow>
-                  <MetaRow label="Status">{project.status}</MetaRow>
-                  <MetaRow label="Stack">
-                    <ul className="flex flex-wrap gap-1.5">
-                      {project.stack.map((item) => (
-                        <li key={item}>
-                          <Tag>{item}</Tag>
-                        </li>
-                      ))}
-                    </ul>
-                  </MetaRow>
-                </dl>
-
-                <div className="mt-6 flex flex-col gap-2.5">
-                  <ButtonLink
-                    href={project.github}
-                    variant="primary"
-                    size="sm"
-                    className="w-full"
-                  >
-                    <GithubIcon className="size-4" />
-                    View source
-                  </ButtonLink>
-
-                  {project.demo && (
-                    <ButtonLink
-                      href={project.demo}
-                      variant="secondary"
-                      size="sm"
-                      className="w-full"
-                    >
-                      <ExternalLink
-                        className="size-4"
-                        strokeWidth={1.75}
-                        aria-hidden
-                      />
-                      Live demo
-                    </ButtonLink>
-                  )}
-                </div>
+        <div className="pf-panel px-6 pt-4 pb-2">
+          <span aria-hidden className="pf-hairline" />
+          <dl className="flex flex-col [&>div:first-child]:border-t-0">
+            {facts.map((fact) => (
+              <div key={fact.key} className="pf-fact">
+                <dt className="pf-fact-key">{fact.key}</dt>
+                <dd className="pf-fact-value">{fact.value}</dd>
               </div>
-            </Reveal>
-          </aside>
+            ))}
+            <div className="pf-fact">
+              <dt className="pf-fact-key">Source</dt>
+              <dd className="pf-fact-value flex flex-wrap gap-x-4 gap-y-1">
+                <a
+                  href={project.github}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="pf-link text-[13px]"
+                >
+                  GitHub repository <Arrow />
+                </a>
+                {project.demo && (
+                  <a
+                    href={project.demo}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="pf-link text-[13px]"
+                  >
+                    Live demo <Arrow />
+                  </a>
+                )}
+              </dd>
+            </div>
+          </dl>
         </div>
 
-        <ProjectNav slug={project.slug} />
-      </div>
+        {project.image && (
+          <div className="pf-card-media overflow-hidden rounded-2xl border border-line">
+            <Image
+              src={project.image}
+              alt={`${project.name} screenshot`}
+              fill
+              sizes="(min-width: 860px) 760px, 100vw"
+              className="pf-shot-img"
+              priority
+            />
+          </div>
+        )}
+
+        <section className="pf-block mt-10">
+          <SectionHead kicker="Overview" title="What it is" />
+          <p className="text-[17px] leading-[1.65] text-neutral-300">{project.description}</p>
+          <div className="pf-panel pf-whois max-w-none overflow-x-auto">
+            <span className="text-neutral-500">
+              <span className="text-green">$</span> {project.terminal.command}
+            </span>
+            {project.terminal.output.map((line) => (
+              <ReadoutLine key={line} line={line} />
+            ))}
+          </div>
+        </section>
+
+        <section className="pf-block mt-10">
+          <SectionHead kicker="Engineering notes" title="Decisions behind it" />
+          <ol className="flex flex-col">
+            {project.highlights.map((highlight, index) => (
+              <li
+                key={highlight.title}
+                className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 border-t border-line-soft py-6 first:border-t-0 first:pt-2"
+              >
+                <span aria-hidden className="pt-1 text-[13px] tracking-[0.12em] text-warm">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <div className="flex flex-col gap-2">
+                  <h3 className="text-[19px] tracking-[-0.01em]">{highlight.title}</h3>
+                  <p className="text-[15px] leading-relaxed text-neutral-300">{highlight.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="pf-block mt-10">
+          <SectionHead kicker="Stack" title="What it's built with" />
+          <Chips items={stackChips(project.stack)} />
+          <a
+            href={project.github}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="btn btn-secondary self-start"
+          >
+            <TechIcon name="github" size={14} />
+            View source <Arrow />
+          </a>
+        </section>
+
+        <div className="mt-16">
+          <ProjectNav slug={project.slug} />
+        </div>
+      </Page>
     </article>
   );
 }

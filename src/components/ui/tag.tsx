@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-const tagBase =
-  "inline-flex items-center rounded-md border border-line bg-surface/70 px-2.5 py-1 " +
-  "font-mono text-[0.6875rem] leading-none tracking-wide text-muted transition-colors duration-200";
+// The design's pill chip (.pf-chip in design.css).
+const tagBase = "pf-chip transition-colors duration-200";
 
 export function Tag({
   children,
@@ -18,7 +17,7 @@ export function Tag({
     <span
       className={cn(
         tagBase,
-        active && "border-accent/50 bg-accent/10 text-accent",
+        active && "border-accent/50 bg-accent/15 text-accent-300",
         className,
       )}
     >
@@ -43,8 +42,8 @@ export function TagLink({
       href={href}
       className={cn(
         tagBase,
-        "hover:border-accent/50 hover:bg-accent/10 hover:text-accent",
-        active && "border-accent/60 bg-accent/15 text-accent",
+        "hover:border-accent/50 hover:bg-accent/10 hover:text-accent-300",
+        active && "border-accent/60 bg-accent/15 text-accent-300",
         className,
       )}
     >

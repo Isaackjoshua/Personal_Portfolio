@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { ButtonLink } from "@/components/ui/button";
-import { HeroBackdrop } from "@/components/ui/backdrop";
-import { TerminalWindow } from "@/components/ui/terminal";
+import { Page, PageIntro } from "@/components/portfolio/primitives";
 
 export const metadata: Metadata = {
   title: "404",
@@ -11,41 +10,23 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <section className="relative flex min-h-[86dvh] items-center overflow-hidden">
-      <HeroBackdrop />
-
-      <div className="container-prose relative py-24 text-center">
-        <p className="eyebrow">{"// 404"}</p>
-
-        <h1 className="mt-5 text-4xl text-gradient sm:text-5xl">
-          Page not found
-        </h1>
-
-        <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-muted">
-          {
-            "That route does not exist. It may have moved, or it may never have been here."
-          }
-        </p>
-
-        <TerminalWindow
-          className="mx-auto mt-10 max-w-md text-left"
-          title="bash — 404"
-          command="cd /that-page"
-          output={[
-            "bash: cd: /that-page: No such file or directory",
-            "hint  ▸ try / or /projects",
-          ]}
+    <Page>
+      <div className="flex min-h-[52dvh] flex-col justify-center gap-8">
+        <PageIntro
+          kicker="404 — Not found"
+          title="Page not found"
+          lede="That route does not exist. It may have moved, or it may never have been here. The home page and the project list are good places to pick the thread back up."
         />
 
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-          <ButtonLink href="/" variant="primary">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <ButtonLink href="/" variant="primary" size="lg">
             Back to home
           </ButtonLink>
-          <ButtonLink href="/projects" variant="ghost">
+          <ButtonLink href="/projects" variant="secondary" size="lg">
             View projects
           </ButtonLink>
         </div>
       </div>
-    </section>
+    </Page>
   );
 }

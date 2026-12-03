@@ -1,114 +1,72 @@
-import { ChevronRight, MapPin } from "lucide-react";
-import { RevealGroup, RevealItem } from "@/components/ui/reveal";
-import { Tag, TagList } from "@/components/ui/tag";
+import { Chips, Status, type Chip } from "@/components/portfolio/primitives";
+import type { IconName } from "@/components/portfolio/icons";
 import type { Role } from "@/lib/data/experience";
-import { cn } from "@/lib/utils";
+import "./experience.css";
 
 /**
- * Node sits at the far left of every entry (centre = 8px), so the rail can
- * stay on a single x-position at every breakpoint while the content indent
- * grows. `current` roles get a live accent dot; past roles a hollow one.
+ * Monochrome icons for the stack chips. Keyed on the labels used in
+ * src/lib/data/experience.ts; a label with no entry renders as a plain chip.
  */
-function TimelineNode({ current }: { current: boolean }) {
+const stackIcons: Record<string, IconName> = {
+  PyTorch: "pytorch",
+  ONNX: "onnx",
+  Flutter: "flutter",
+  "Grad-CAM": "eye",
+  "Transfer learning": "arrows-left-right",
+  "Medical imaging": "image",
+  FastAPI: "fastapi",
+  React: "react",
+  PostgreSQL: "postgresql",
+  Supabase: "supabase",
+  Vercel: "vercel",
+  "Node.js": "nodedotjs",
+  Prisma: "prisma",
+  Twilio: "phone",
+  Infobip: "chat-text",
+};
+
+const toChips = (stack: string[]): Chip[] =>
+  stack.map((label) => ({ label, icon: stackIcons[label] }));
+
+/**
+ * Role cards, as on the home page's "03 Experience": a 150px column for the
+ * period and status, the role itself beside it.
+ */
+export function Timeline({ roles }: { roles: Role[] }) {
   return (
-    <span
-      aria-hidden
-      className={cn(
-        "absolute left-0 top-1.5 flex size-4 items-center justify-center rounded-full bg-bg",
-        !current && "border border-line",
-      )}
-    >
-      {current ? (
-        <>
-          <span className="absolute inset-0 animate-ping rounded-full bg-accent/25 [animation-duration:2.8s]" />
-          <span className="absolute inset-0 rounded-full border border-accent/45" />
-          <span className="relative size-1.5 rounded-full bg-accent shadow-[0_0_10px_2px_rgba(52,211,153,0.45)]" />
-        </>
-      ) : (
-        <span className="size-1.5 rounded-full bg-line" />
-      )}
-    </span>
-  );
-}
+    <ol className="xp-roles">
+      {roles.map((role) => (
+        <li
+          key={`${role.title}-${role.period}`}
+          className="pf-panel pf-green-hover pf-role xp-role"
+        >
+          <span className="pf-hairline" aria-hidden />
+          <div className="pf-role-when">
+            <span>{role.period}</span>
+            {role.current && <Status>Current</Status>}
+          </div>
 
-export function Timeline({
-  roles,
-  className,
-}: {
-  roles: Role[];
-  className?: string;
-}) {
-  return (
-    <div className={cn("relative", className)}>
-      <span
-        aria-hidden
-        className="pointer-events-none absolute bottom-0 left-2 top-3 w-px -translate-x-1/2 bg-linear-to-b from-line via-line to-transparent"
-      />
+          <div className="pf-role-body">
+            <h3 className="xp-role-title">{role.title}</h3>
+            <span className="pf-role-org">{role.organisation}</span>
+            <span className="xp-role-meta">
+              {role.subtitle} · {role.location}
+            </span>
 
-      <RevealGroup
-        as="ol"
-        stagger={0.09}
-        className="relative space-y-12 sm:space-y-16"
-      >
-        {roles.map((role) => (
-          <RevealItem
-            as="li"
-            key={`${role.title}-${role.period}`}
-            className="relative pl-8 sm:pl-12"
-          >
-            <TimelineNode current={role.current} />
-
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <p className="font-mono text-xs uppercase tracking-[0.14em] text-faint">
-                {role.period}
-              </p>
-              {role.current && <Tag active>Current</Tag>}
-            </div>
-
-            <h3 className="mt-3 text-xl sm:text-2xl">{role.title}</h3>
-            <p className="mt-1.5 font-mono text-xs text-faint sm:text-sm">
-              {role.subtitle}
-            </p>
-
-            <p className="mt-3 max-w-2xl text-pretty text-sm leading-relaxed text-fg sm:text-base">
-              {role.organisation}
-            </p>
-
-            <p className="mt-2 flex items-start gap-1.5 font-mono text-xs text-faint">
-              <MapPin className="mt-px size-3.5 shrink-0" aria-hidden />
-              <span>{role.location}</span>
-            </p>
-
-            <p className="mt-5 max-w-2xl text-sm leading-relaxed text-muted sm:text-[0.9375rem]">
-              {role.summary}
-            </p>
+            <p className="xp-role-summary">{role.summary}</p>
 
             {role.highlights.length > 0 && (
-              <>
-                <p className="mt-6 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-faint">
-                  {"// selected work"}
-                </p>
-                <ul className="mt-2.5 max-w-2xl space-y-2.5 rounded-xl border border-line-soft bg-surface/40 p-4 sm:p-5">
-                  {role.highlights.map((highlight) => (
-                    <li
-                      key={highlight}
-                      className="flex gap-2.5 text-sm leading-relaxed text-muted"
-                    >
-                      <ChevronRight
-                        className="mt-1 size-3.5 shrink-0 text-accent"
-                        aria-hidden
-                      />
-                      <span>{highlight}</span>
-                    </li>
-                  ))}
-                </ul>
-              </>
+              <ul aria-label={`Selected work, ${role.title}`}>
+                {role.highlights.map((highlight) => (
+                  <li key={highlight}>{highlight}</li>
+                ))}
+              </ul>
             )}
 
-            <TagList items={role.stack} className="mt-5" />
-          </RevealItem>
-        ))}
-      </RevealGroup>
-    </div>
+            <Chips items={toChips(role.stack)} />
+          </div>
+        </li>
+      ))}
+    </ol>
   );
 }

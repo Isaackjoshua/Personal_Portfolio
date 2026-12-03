@@ -1,179 +1,117 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { Card, CornerTicks } from "@/components/ui/card";
-import { GithubIcon } from "@/components/ui/icons";
-import { TagList } from "@/components/ui/tag";
-import { TerminalWindow } from "@/components/ui/terminal";
+import { Arrow, Chips, Status } from "@/components/portfolio/primitives";
 import type { Project } from "@/lib/data/projects";
 import { cn } from "@/lib/utils";
+import { stackChips } from "./stack";
 
-const statusTone: Record<
-  Project["status"],
-  { dot: string; text: string; pulse: boolean }
-> = {
-  Active: { dot: "bg-accent", text: "text-accent", pulse: true },
-  Shipped: { dot: "bg-accent-dim", text: "text-muted", pulse: false },
-  "In development": { dot: "bg-faint", text: "text-faint", pulse: false },
-};
+/** Green dot for live or shipped work, amber while it is still being built. */
+export function ProjectStatus({ status }: { status: Project["status"] }) {
+  return <Status tone={status === "In development" ? "warm" : "green"}>{status}</Status>;
+}
 
-/** Accent dot + label. Live work pulses; everything else sits still. */
-export function ProjectStatus({
-  status,
-  className,
-}: {
-  status: Project["status"];
-  className?: string;
-}) {
-  const tone = statusTone[status];
+function kicker(project: Project) {
+  return `${project.domain} · ${project.year}`;
+}
 
+/** "Case study" and "GitHub" — the footer of every project card. */
+function ProjectLinks({ project, className }: { project: Project; className?: string }) {
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-2 rounded-full border border-line bg-bg-soft/80 px-2.5 py-1",
-        "font-mono text-[0.625rem] uppercase leading-none tracking-[0.14em]",
-        tone.text,
-        className,
-      )}
-    >
-      <span aria-hidden className="relative flex size-1.5 shrink-0">
-        {tone.pulse && (
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-70" />
-        )}
-        <span
-          className={cn("relative inline-flex size-1.5 rounded-full", tone.dot)}
-        />
-      </span>
-      {status}
-    </span>
-  );
-}
-
-function indexLabel(index: number) {
-  return String(index + 1).padStart(2, "0");
-}
-
-/**
- * One project. `featured` splits the card into copy + terminal chrome and is
- * meant for a card that spans the full grid width.
- */
-export function ProjectCard({
-  project,
-  index,
-  featured = false,
-}: {
-  project: Project;
-  index: number;
-  featured?: boolean;
-}) {
-  const meta = (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <span className="font-mono text-[0.6875rem] tracking-[0.2em] text-faint">
-        {indexLabel(index)}
-      </span>
-      <span aria-hidden className="h-px w-5 shrink-0 bg-line" />
-      <span className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-muted">
-        {project.domain}
-      </span>
-      <ProjectStatus status={project.status} className="ml-auto" />
-    </div>
-  );
-
-  const body = (
-    <>
-      <h3
-        className={cn(
-          "mt-5 text-xl transition-colors duration-300 group-hover:text-accent",
-          featured && "sm:text-2xl lg:text-3xl",
-        )}
-      >
-        {project.name}
-      </h3>
-      <p
-        className={cn(
-          "mt-3 text-sm leading-relaxed text-muted",
-          featured && "sm:text-base",
-        )}
-      >
-        {project.summary}
-      </p>
-      <TagList items={project.stack} limit={5} className="mt-5" />
-    </>
-  );
-
-  const actions = (
-    <div className="mt-auto flex items-center gap-4 border-t border-line-soft pt-5">
-      <span className="font-mono text-[0.6875rem] tracking-[0.14em] text-faint">
-        {project.year}
-      </span>
-
-      <Link
-        href={`/projects/${project.slug}`}
-        className={cn(
-          "ml-auto inline-flex items-center gap-1.5 font-mono text-xs text-muted",
-          "transition-colors duration-200 group-hover:text-accent hover:text-accent",
-          "after:absolute after:inset-0 after:content-['']",
-        )}
-      >
-        Case study
-        <span className="sr-only"> for {project.name}</span>
-        <ArrowUpRight
-          aria-hidden
-          className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-        />
+    <div className={cn("pf-link-row", className)}>
+      <Link href={`/projects/${project.slug}`} className="pf-link">
+        Case study<span className="sr-only"> for {project.name}</span> <Arrow />
       </Link>
-
       <a
         href={project.github}
         target="_blank"
         rel="noreferrer noopener"
-        aria-label={`${project.name} source code on GitHub`}
-        className={cn(
-          "relative z-10 -mr-1 inline-flex size-8 items-center justify-center rounded-lg",
-          "text-faint transition-colors duration-200 hover:bg-surface-hi hover:text-accent",
-        )}
+        className="pf-link"
       >
-        <GithubIcon className="size-4" />
+        GitHub<span className="sr-only"> repository for {project.name}</span> <Arrow />
       </a>
     </div>
   );
+}
 
-  if (featured) {
-    return (
-      <Card
-        as="article"
-        interactive
-        className="flex h-full flex-col overflow-hidden"
-      >
-        <CornerTicks />
-        <div className="grid h-full lg:grid-cols-[1.08fr_minmax(0,1fr)]">
-          <div className="flex min-w-0 flex-col p-6 sm:p-8">
-            {meta}
-            {body}
-            {actions}
-          </div>
-          <div className="min-w-0 border-t border-line-soft bg-bg-soft/40 p-6 sm:p-8 lg:border-l lg:border-t-0">
-            <TerminalWindow
-              title={`${project.slug} — bash`}
-              command={project.terminal.command}
-              output={project.terminal.output}
-              className="text-[0.6875rem]"
-            />
-          </div>
-        </div>
-      </Card>
-    );
-  }
-
+/**
+ * The wide two-column glass card that leads the grid: copy, key/value facts,
+ * chips and links on the left, the screenshot (or its gradient ground) on the
+ * right.
+ */
+export function FeaturedProjectCard({
+  project,
+  number,
+  facts,
+}: {
+  project: Project;
+  number: string;
+  facts: readonly { key: string; value: string }[];
+}) {
   return (
-    <Card
-      as="article"
-      interactive
-      className="flex h-full flex-col overflow-hidden p-6 sm:p-7"
-    >
-      <CornerTicks />
-      {meta}
-      {body}
-      {actions}
-    </Card>
+    <article data-glow="1" className="pf-card pf-featured">
+      <div className="pf-featured-body">
+        <span aria-hidden className="pf-hairline" />
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="pf-pill">{number} · FEATURED</span>
+          <ProjectStatus status={project.status} />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <span className="card-kicker">{kicker(project)}</span>
+          <h2 className="text-[32px] tracking-[-0.025em]">{project.name}</h2>
+        </div>
+        <p className="pf-featured-desc">{project.summary}</p>
+        <dl className="flex flex-col">
+          {facts.map((fact) => (
+            <div key={fact.key} className="pf-fact">
+              <dt className="pf-fact-key">{fact.key}</dt>
+              <dd className="pf-fact-value">{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <Chips items={stackChips(project.stack)} />
+        <ProjectLinks project={project} />
+      </div>
+      <div className="pf-featured-shot">
+        {project.image && (
+          <Image
+            src={project.image}
+            alt={`${project.name} screenshot`}
+            fill
+            sizes="(min-width: 1000px) 640px, 100vw"
+            className="pf-shot-img"
+          />
+        )}
+      </div>
+    </article>
+  );
+}
+
+/** A glass grid card: 16:9 media with the amber number pill, then the copy. */
+export function ProjectCard({ project, number }: { project: Project; number: string }) {
+  return (
+    <article data-glow="1" className="pf-card h-full">
+      <div className="pf-card-media">
+        {project.image && (
+          <Image
+            src={project.image}
+            alt={`${project.name} screenshot`}
+            fill
+            sizes="(min-width: 1000px) 320px, (min-width: 640px) 50vw, 100vw"
+            className="pf-shot-img"
+          />
+        )}
+        <span className="pf-card-num">{number}</span>
+      </div>
+      <div className="pf-card-body">
+        <div className="pf-card-meta">
+          <span className="card-kicker">{kicker(project)}</span>
+          <ProjectStatus status={project.status} />
+        </div>
+        <h2 className="text-[19px] tracking-[-0.01em]">{project.name}</h2>
+        <p className="pf-card-desc">{project.summary}</p>
+        <Chips items={stackChips(project.stack, 5)} />
+        <ProjectLinks project={project} className="pf-card-links" />
+      </div>
+    </article>
   );
 }

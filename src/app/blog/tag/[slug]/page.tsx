@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PostCard } from "@/components/blog/post-card";
+import { PostList } from "@/components/blog/post-list";
 import { TagFilter } from "@/components/blog/tag-filter";
-import { Reveal, RevealGroup, RevealItem } from "@/components/ui/reveal";
-import { PageHeader, Section } from "@/components/ui/section";
+import { Page, PageIntro } from "@/components/portfolio/primitives";
 import { getAllTags, getPostsByTag, getTagName } from "@/lib/blog";
 import { siteConfig } from "@/lib/site";
 import { openGraphImage } from "../../../shared-metadata";
@@ -60,26 +59,16 @@ export default async function TagPage({ params }: Params) {
   const posts = getPostsByTag(slug);
 
   return (
-    <>
-      <PageHeader
-        eyebrow="tag"
+    <Page>
+      <PageIntro
+        kicker="05 — Blog · Tag"
         title={name}
-        lead={`${posts.length} ${posts.length === 1 ? "post" : "posts"} tagged ${name}.`}
+        lede={`${posts.length} ${posts.length === 1 ? "post" : "posts"} tagged ${name}.`}
       />
 
-      <Section width="prose">
-        <Reveal>
-          <TagFilter activeSlug={slug} />
-        </Reveal>
+      <TagFilter activeSlug={slug} />
 
-        <RevealGroup className="mt-12">
-          {posts.map((post) => (
-            <RevealItem key={post.slug}>
-              <PostCard post={post} />
-            </RevealItem>
-          ))}
-        </RevealGroup>
-      </Section>
-    </>
+      <PostList posts={posts} />
+    </Page>
   );
 }

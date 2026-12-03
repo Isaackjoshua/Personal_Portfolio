@@ -1,0 +1,167 @@
+/* Contact page: the home's "06 Contact" block as a page, plus the form.
+   Tokens only, so both themes follow. */
+
+@layer components {
+  .pf-contact-grid {
+    display: grid;
+    gap: 56px;
+    align-items: start;
+  }
+  @media (min-width: 1000px) {
+    .pf-contact-grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 72px;
+    }
+  }
+
+  .pf-contact-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 720px;
+  }
+  .pf-contact-intro h1 {
+    font-size: clamp(36px, 5vw, 60px);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+  }
+
+  .pf-contact-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ---- form ------------------------------------------------------------ */
+
+  .pf-form {
+    --pf-error: oklch(0.76 0.14 32);
+  }
+  html[data-theme="light"] .pf-form {
+    --pf-error: oklch(0.52 0.17 32);
+  }
+
+  .pf-form-title {
+    font-size: 19px;
+    letter-spacing: -0.015em;
+  }
+
+  .pf .pf-label {
+    display: block;
+    font-size: 12px;
+    color: var(--color-neutral-400);
+  }
+  .pf-counter {
+    font-size: 12px;
+    color: var(--color-neutral-500);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Nocturne's .input. */
+  .pf .pf-input {
+    display: block;
+    width: 100%;
+    min-height: 38px;
+    margin-top: 6px;
+    padding: 8px 12px;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-text);
+    caret-color: var(--color-accent);
+    background: var(--color-surface);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-md);
+    transition: border-color 0.2s;
+  }
+  .pf .pf-input::placeholder {
+    color: var(--color-neutral-500);
+  }
+  .pf .pf-input:hover {
+    border-color: color-mix(in srgb, var(--color-text) 45%, transparent);
+  }
+  .pf .pf-input:focus-visible {
+    border-color: var(--color-accent);
+    outline: 2px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
+    outline-offset: 0;
+  }
+  .pf .pf-input[aria-invalid="true"] {
+    border-color: var(--pf-error);
+  }
+  .pf .pf-input:disabled {
+    opacity: 0.6;
+  }
+  .pf textarea.pf-input {
+    min-height: 140px;
+    resize: vertical;
+  }
+
+  .pf .pf-field-error {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--pf-error);
+  }
+
+  .pf-form-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--pf-error);
+    border: 1px solid color-mix(in srgb, var(--pf-error) 45%, transparent);
+    background: color-mix(in srgb, var(--pf-error) 8%, transparent);
+  }
+  .pf-form-alert svg {
+    flex: none;
+    margin-top: 2px;
+  }
+
+  .pf-form-note {
+    font-size: 12px;
+    color: var(--color-neutral-500);
+  }
+
+  /* ---- direct details -------------------------------------------------- */
+
+  .pf-direct-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid color-mix(in srgb, var(--color-text) 7%, transparent);
+  }
+  .pf-direct-row:first-child {
+    border-top: 0;
+  }
+  .pf-direct-icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border-radius: var(--radius-md);
+    color: var(--color-neutral-300);
+    background: color-mix(in srgb, var(--color-text) 6%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-text) 9%, transparent);
+  }
+  .pf-direct-label {
+    display: block;
+    font-size: 12px;
+    color: var(--color-neutral-500);
+  }
+  .pf .pf-direct-value {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .pf a.pf-direct-value:hover {
+    color: var(--color-accent);
+  }
+}

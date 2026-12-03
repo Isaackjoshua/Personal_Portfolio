@@ -1,10 +1,6 @@
-import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowUpRightIcon,
-  EnvelopeSimpleIcon,
-} from "@phosphor-icons/react/ssr";
+import { EnvelopeSimpleIcon } from "@phosphor-icons/react/ssr";
 import { getAllPosts } from "@/lib/blog";
 import { siteConfig } from "@/lib/site";
 import {
@@ -13,61 +9,17 @@ import {
   projects,
   roles,
   skillGroups,
-  type Chip,
   type HomeProject,
 } from "./content";
 import { Certificates } from "./certificates";
 import { GlowTracker } from "./glow-tracker";
-import { PortfolioHeader } from "./header";
 import { HeroScene } from "./hero-scene";
 import { TechIcon } from "./icons";
-import { InlineScript } from "./inline-script";
 import { NeuralNet } from "./neural-net";
-import { themeScript } from "./theme";
-import "./portfolio.css";
+import { Arrow, Chips, Kicker, SectionHead, Status } from "./primitives";
 
-const Arrow = () => <ArrowUpRightIcon size={14} aria-hidden="true" />;
-
-function Kicker({ children }: { children: ReactNode }) {
-  return (
-    <span className="card-kicker pf-kicker">
-      <span className="pf-metal-bar" />
-      {children}
-    </span>
-  );
-}
-
-function SectionHead({ kicker, title }: { kicker: string; title: string }) {
-  return (
-    <div className="pf-head">
-      <Kicker>{kicker}</Kicker>
-      <h2 className="pf-h2">{title}</h2>
-    </div>
-  );
-}
-
-function Chips({ items }: { items: Chip[] }) {
-  return (
-    <div className="pf-chips">
-      {items.map((chip) => (
-        <span key={chip.label} className="pf-chip">
-          <TechIcon name={chip.icon} size={11} />
-          {chip.label}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-function Status({ status }: { status: HomeProject["status"] }) {
-  return (
-    <span className="pf-status">
-      <span
-        className={`pf-dot ${status === "In development" ? "pf-dot-warm" : "pf-dot-green"}`}
-      />
-      {status}
-    </span>
-  );
+function ProjectStatus({ status }: { status: HomeProject["status"] }) {
+  return <Status tone={status === "In development" ? "warm" : "green"}>{status}</Status>;
 }
 
 function ProjectLinks({ project, className }: { project: HomeProject; className?: string }) {
@@ -157,7 +109,7 @@ function Projects() {
             <span className="pf-hairline" />
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
               <span className="pf-pill">{f.number} · FEATURED</span>
-              <Status status={f.status} />
+              <ProjectStatus status={f.status} />
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               <span className="card-kicker">{f.kicker}</span>
@@ -206,7 +158,7 @@ function Projects() {
               <div className="pf-card-body">
                 <div className="pf-card-meta">
                   <span className="card-kicker">{project.kicker}</span>
-                  <Status status={project.status} />
+                  <ProjectStatus status={project.status} />
                 </div>
                 <h4>{project.name}</h4>
                 <p className="pf-card-desc">{project.description}</p>
@@ -413,10 +365,8 @@ function Contact() {
 /** The home page: hero, six sections over a scroll-driven 3D neural network. */
 export function Portfolio() {
   return (
-    <div className="pf">
-      <InlineScript html={themeScript} />
+    <>
       <NeuralNet />
-      <PortfolioHeader />
       <div className="pf-main">
         <Hero />
         <About />
@@ -426,6 +376,6 @@ export function Portfolio() {
         <Blog />
         <Contact />
       </div>
-    </div>
+    </>
   );
 }

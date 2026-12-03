@@ -1,12 +1,18 @@
 /* ---------------------------------------------------------------------------
-   Home page — "Nocturne" design system plus the portfolio's own tokens.
+   Site design system: "Nocturne" plus the portfolio's own tokens.
 
-   Every token is declared on `.pf` rather than :root because the rest of the
-   site's Tailwind theme already owns --color-bg, --color-surface and
-   --color-accent. Scoping keeps the two systems from overwriting each other.
+   Tokens live on :root so every page, and Tailwind's utilities (which read
+   the same variable names via @theme in globals.css), share one palette.
+   Light theme: html[data-theme="light"], set before paint by the inline
+   script in the root layout.
+
+   Rules sit in the `base` and `components` cascade layers so Tailwind
+   utilities on a page still override them.
 --------------------------------------------------------------------------- */
 
-.pf {
+@layer theme, base, components, utilities;
+
+:root {
   --color-bg: #161826;
   --color-surface: #232532;
   --color-text: #e9e9ed;
@@ -59,21 +65,25 @@
 
   --pf-pad: max(clamp(20px, 5vw, 64px), calc((100vw - 1320px) / 2));
 
+  /* Names the existing Tailwind classes use (bg-bg, text-fg, border-line…). */
+  --color-bg-soft: color-mix(in srgb, var(--color-surface) 45%, var(--color-bg));
+  --color-surface-hi: color-mix(in srgb, var(--color-text) 5%, var(--color-surface));
+  --color-line: color-mix(in srgb, var(--color-text) 12%, transparent);
+  --color-line-soft: color-mix(in srgb, var(--color-text) 7%, transparent);
+  --color-fg: var(--color-text);
+  --color-muted: var(--color-neutral-400);
+  --color-faint: var(--color-neutral-500);
+  --color-accent-hi: var(--color-accent-300);
+  --color-accent-dim: var(--color-accent-500);
+  --color-accent-ink: var(--color-accent-900);
+  --color-warm: var(--warm);
+  --color-green: var(--green);
+  --color-green-hi: var(--green-hi);
+
   color-scheme: dark;
-  position: relative;
-  min-height: 100vh;
-  background:
-    radial-gradient(ellipse 70% 60% at 70% 30%, var(--color-accent-900), transparent 70%),
-    var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-inter), "Inter", system-ui, sans-serif;
-  font-size: 15px;
-  line-height: 1.55;
-  font-weight: 400;
-  transition: background-color 0.4s ease;
 }
 
-html[data-theme="light"] .pf {
+html[data-theme="light"] {
   color-scheme: light;
   --color-bg: #f3f2f8;
   --color-surface: #ffffff;
@@ -111,7 +121,7 @@ html[data-theme="light"] .pf {
   --h-edge: oklch(0.78 0.12 65 / 0.4);
 }
 
-/* The badge is a physical object: it keeps the dark palette in both themes. */
+
 html[data-theme="light"] .pf [data-badge] {
   --color-bg: #161826;
   --color-surface: #232532;
@@ -133,17 +143,25 @@ html[data-theme="light"] .pf [data-blend] {
   mix-blend-mode: multiply !important;
 }
 
-/* Overscroll and the area behind the fixed layers. */
-html:has(.pf),
-html:has(.pf) body {
-  background: #161826;
+
+.pf {
+  position: relative;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 70% 60% at 70% 30%, var(--color-accent-900), transparent 70%),
+    var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  font-weight: 400;
   transition: background-color 0.4s ease;
 }
-html[data-theme="light"]:has(.pf),
-html[data-theme="light"]:has(.pf) body {
-  background: #f3f2f8;
+html, body {
+  background-color: var(--color-bg);
 }
 
+@layer base {
 /* ---- base ---------------------------------------------------------------- */
 
 .pf :is(h1, h2, h3, h4) {
@@ -174,6 +192,9 @@ html[data-theme="light"]:has(.pf) body {
   color: inherit;
 }
 
+}
+
+@layer components {
 /* ---- Nocturne components ------------------------------------------------- */
 
 .pf .btn {
@@ -369,27 +390,95 @@ html[data-theme="light"]:has(.pf) body {
 
 /* ---- header -------------------------------------------------------------- */
 
+/* Translucent, not transparent: a tinted, heavily blurred ground so the page
+   scrolling underneath never competes with the header's own text. */
 .pf-header {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 16px var(--pf-pad);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-text) 9%, transparent),
-    color-mix(in srgb, var(--color-text) 3%, transparent)
-  );
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  z-index: 30;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-text) 6%, transparent),
+      color-mix(in srgb, var(--color-text) 2%, transparent)
+    ),
+    color-mix(in srgb, var(--color-bg) 78%, transparent);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
   border-bottom: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--color-text) 10%, transparent),
     0 8px 24px rgba(0, 0, 0, 0.25);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .pf-header {
+    background: color-mix(in srgb, var(--color-bg) 96%, transparent);
+  }
+}
+html[data-theme="light"] .pf-header {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 60%, transparent),
+    0 8px 24px rgba(40, 36, 80, 0.08);
+}
+.pf-header-bar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 16px var(--pf-pad);
+}
+.pf-header .pf-menu-btn {
+  display: none;
+}
+.pf-mobile-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px var(--pf-pad) 20px;
+  border-top: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+.pf-mobile-nav[hidden] {
+  display: none;
+}
+.pf .pf-mobile-nav a:not(.btn) {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 12px 4px;
+  font-size: 16px;
+  text-decoration: none;
+  color: var(--color-neutral-300);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text) 6%, transparent);
+}
+.pf .pf-mobile-nav a[aria-current] {
+  color: var(--color-accent-300);
+}
+.pf-mobile-nav .pf-cv {
+  margin-top: 14px;
+  align-self: flex-start;
+}
+@media (max-width: 999px) {
+  .pf-header-bar {
+    gap: 12px;
+    padding-block: 12px;
+  }
+  .pf-header-bar .pf-nav {
+    display: none;
+  }
+  .pf-header .pf-menu-btn {
+    display: flex;
+  }
+}
+@media (max-width: 560px) {
+  .pf-header-bar .pf-cv {
+    display: none;
+  }
+}
+@media (min-width: 1000px) {
+  .pf-mobile-nav {
+    display: none !important;
+  }
 }
 .pf .pf-brand {
   font-weight: 500;
@@ -415,7 +504,7 @@ html[data-theme="light"]:has(.pf) body {
   color: var(--color-neutral-400);
   transition: color 0.2s;
 }
-.pf .pf-nav a[aria-current="true"],
+.pf .pf-nav a[aria-current],
 .pf .pf-nav a:hover {
   color: var(--color-accent-300);
 }
@@ -1244,10 +1333,145 @@ html[data-theme="light"] .pf-theme .pf-moon {
 
 /* ---- responsive ---------------------------------------------------------- */
 
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pf-card,
   .pf-green-hover,
   .pf-theme {
     transition: none;
   }
+}
+
+
+/* ---- inner pages: shell, header, footer ----------------------------------- */
+
+@layer components {
+  .pf-page {
+    position: relative;
+    padding: clamp(128px, 18vh, 180px) var(--pf-pad) clamp(96px, 14vh, 160px);
+  }
+  .pf-page-col {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    max-width: 760px;
+  }
+  .pf-page-wide {
+    max-width: none;
+  }
+  .pf-page-head {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 760px;
+  }
+  .pf-page-head h1 {
+    font-size: clamp(40px, 5.2vw, 64px);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+  .pf-page-lede {
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--color-neutral-300);
+    max-width: 640px;
+  }
+  .pf-block {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .pf-h3 {
+    font-size: 26px;
+    letter-spacing: -0.02em;
+  }
+
+  .pf-site-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    padding: 56px var(--pf-pad) 40px;
+    border-top: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+  }
+  .pf-site-footer-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px 64px;
+  }
+  .pf-site-footer-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-right: auto;
+  }
+  .pf-site-footer-brand p {
+    font-size: 13px;
+    color: var(--color-neutral-500);
+  }
+  .pf-site-footer-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .pf .pf-site-footer-nav a {
+    color: var(--color-neutral-400);
+    text-decoration: none;
+  }
+  .pf .pf-site-footer-nav a:hover {
+    color: var(--color-accent-300);
+  }
+}
+
+@layer components {
+  .pf-skip {
+    position: fixed;
+    left: 16px;
+    top: -60px;
+    z-index: 60;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-accent);
+    color: var(--color-accent);
+    font-size: 13px;
+    text-decoration: none;
+  }
+  .pf-skip:focus {
+    top: 16px;
+  }
+}
+
+/* Role cards: the 150px period column leaves no room at phone widths, so
+   stack it, with period and status on one line. */
+@layer components {
+  @media (max-width: 640px) {
+    .pf-role {
+      grid-template-columns: minmax(0, 1fr);
+      margin: 0;
+      padding: 22px 18px;
+    }
+    .pf-role-when {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 14px;
+      padding-top: 0;
+    }
+  }
+}
+
+/* Skill rows stack on phones so the 170px label column doesn't push the
+   tags past the screen edge. Nothing may widen the page sideways. */
+@layer components {
+  @media (max-width: 640px) {
+    .pf-skill-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+html,
+body {
+  overflow-x: clip;
 }

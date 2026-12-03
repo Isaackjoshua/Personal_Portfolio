@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Download } from "lucide-react";
+import { ArrowRightIcon, DownloadSimpleIcon } from "@phosphor-icons/react/ssr";
 import { PortraitFrame } from "@/components/about/portrait-frame";
 import { Principles } from "@/components/about/principles";
 import { QuickFacts } from "@/components/about/quick-facts";
+import { Page, PageIntro, SectionHead } from "@/components/portfolio/primitives";
 import { ButtonLink, buttonClasses } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
-import { PageHeader, Section } from "@/components/ui/section";
 import { languages, siteConfig } from "@/lib/site";
 import { roles } from "@/lib/data/experience";
 import { jsonLd } from "@/lib/utils";
@@ -67,7 +67,7 @@ const profileJsonLd = {
 };
 
 const inlineLink =
-  "link-underline font-medium text-accent transition-colors duration-200 hover:text-accent-hi";
+  "font-medium underline decoration-accent/40 decoration-1 underline-offset-[3px] transition-colors duration-200 hover:decoration-accent";
 
 export default function AboutPage() {
   return (
@@ -76,24 +76,18 @@ export default function AboutPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(profileJsonLd) }}
       />
-      <PageHeader
-        eyebrow="about"
-        title="Engineering, end to end"
-        lead="I work across models, backends, desktop and mobile — and I care most about the part everyone skips: getting the thing to run somewhere real, on the hardware that is actually available."
-      />
+      <Page wide>
+        {/* 01 — the home page's About, expanded: the 760px prose column with
+            the photo window and quick facts beside it. */}
+        <div className="grid gap-14 lg:grid-cols-[minmax(0,760px)_minmax(0,340px)] lg:justify-between lg:gap-16">
+          <div className="flex min-w-0 flex-col gap-10">
+            <PageIntro
+              kicker="01 — About"
+              title="Engineering, end to end"
+              lede="I work across models, backends, desktop and mobile — and I care most about the part everyone skips: getting the thing to run somewhere real, on the hardware that is actually available."
+            />
 
-      <Section width="wide" className="pt-14 pb-6 sm:pt-20 sm:pb-10">
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
-          <Reveal from="left" className="lg:col-span-5 xl:col-span-4">
-            <PortraitFrame className="mx-auto max-w-sm lg:max-w-none" />
-            <QuickFacts className="mx-auto mt-8 max-w-sm lg:max-w-none" />
-          </Reveal>
-
-          <Reveal
-            delay={0.08}
-            className="lg:col-span-7 lg:pt-1 xl:col-span-8"
-          >
-            <div className="max-w-[46rem] space-y-6 font-sans text-base leading-[1.85] text-muted sm:text-[1.0625rem]">
+            <Reveal className="flex flex-col gap-5 text-base leading-[1.7] text-neutral-300 sm:text-[17px]">
               <p>
                 I build systems end to end. That means the model, the service
                 that carries it, and the interface someone actually opens —
@@ -149,51 +143,51 @@ export default function AboutPage() {
                 small hardware, no network, a decision that has to be
                 defensible to whoever it lands on.
               </p>
-            </div>
+            </Reveal>
+          </div>
+
+          <Reveal
+            from="right"
+            delay={0.08}
+            className="flex w-full max-w-[380px] flex-col gap-8 lg:sticky lg:top-28 lg:max-w-none lg:self-start"
+          >
+            <PortraitFrame />
+            <QuickFacts />
           </Reveal>
         </div>
-      </Section>
 
-      <Principles className="py-16 sm:py-24" />
+        <Principles className="mt-20 sm:mt-28" />
 
-      <Section width="prose" className="pt-6 pb-24 sm:pt-10 sm:pb-32">
-        <Reveal>
-          <div className="relative overflow-hidden rounded-xl border border-line bg-bg-soft px-6 py-8 sm:px-10 sm:py-10">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 grid-field mask-fade opacity-40"
-            />
-            <div className="relative">
-              <p className="eyebrow">the short version</p>
-              <h2 className="mt-4 text-2xl text-gradient sm:text-3xl">
-                Everything above, on one page
-              </h2>
-              <p className="mt-4 text-base leading-relaxed text-muted">
-                The CV covers the same ground in a single sheet — the degree,
-                the internship, the stack. If you would rather just ask, the
-                contact page reaches me directly.
-              </p>
-              <div className="mt-7 flex flex-col gap-3 xs:flex-row xs:flex-wrap">
-                <a
-                  href={siteConfig.cv.href}
-                  download={siteConfig.cv.filename}
-                  className={buttonClasses({ size: "lg" })}
-                >
-                  <Download className="size-4" aria-hidden />
-                  Download CV
-                </a>
-                <ButtonLink href="/contact" variant="secondary" size="lg">
-                  Get in touch
-                  <ArrowRight className="size-4" aria-hidden />
-                </ButtonLink>
-              </div>
-              <p className="mt-5 font-mono text-[0.6875rem] tracking-wide text-faint">
-                PDF &middot; {siteConfig.cv.filename}
-              </p>
+        {/* 03 — the CV and contact hand-off. */}
+        <Reveal className="mt-20 max-w-[760px] sm:mt-28">
+          <section className="pf-panel flex flex-col gap-6 px-6 pt-9 pb-7 sm:px-9">
+            <span className="pf-hairline" aria-hidden />
+            <SectionHead kicker="The short version" title="Everything above, on one page" />
+            <p className="text-[15px] leading-[1.65] text-neutral-300 sm:text-base">
+              The CV covers the same ground in a single sheet — the degree,
+              the internship, the stack. If you would rather just ask, the
+              contact page reaches me directly.
+            </p>
+            <div className="flex flex-col gap-3 xs:flex-row xs:flex-wrap xs:items-center">
+              <a
+                href={siteConfig.cv.href}
+                download={siteConfig.cv.filename}
+                className={buttonClasses({ size: "lg" })}
+              >
+                <DownloadSimpleIcon size={16} aria-hidden />
+                Download CV
+              </a>
+              <ButtonLink href="/contact" variant="secondary" size="lg">
+                Get in touch
+                <ArrowRightIcon size={16} aria-hidden />
+              </ButtonLink>
             </div>
-          </div>
+            <p className="text-xs break-all text-faint">
+              PDF &middot; {siteConfig.cv.filename}
+            </p>
+          </section>
         </Reveal>
-      </Section>
+      </Page>
     </>
   );
 }

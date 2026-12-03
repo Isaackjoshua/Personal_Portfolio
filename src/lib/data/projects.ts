@@ -10,6 +10,11 @@ export type Project = {
   stack: string[];
   github: string;
   demo?: string;
+  /**
+   * Screenshot under /public (e.g. "/projects/lyceum.png"). Optional: until
+   * one exists, cards show the design's gradient ground instead.
+   */
+  image?: string;
   year: string;
   status: "Active" | "In development" | "Shipped";
   role: string;

@@ -1,5 +1,5 @@
+import { SectionHead } from "@/components/portfolio/primitives";
 import { RevealGroup, RevealItem } from "@/components/ui/reveal";
-import { SectionHeading } from "@/components/ui/section";
 import { cn } from "@/lib/utils";
 
 type Principle = {
@@ -31,45 +31,42 @@ const principles: Principle[] = [
   },
 ];
 
+/**
+ * The four working rules as design panels: hairline on top, the index in
+ * amber, the green hover. Sits in the full 1320px frame under the 760px prose.
+ */
 export function Principles({ className }: { className?: string }) {
   return (
-    <section id="principles" className={cn("container-wide", className)}>
-      <SectionHeading
-        index="01"
-        eyebrow="how i work"
-        title="Four rules the work keeps proving right"
-        description="Not a methodology. Just the decisions that separate a system that survives contact with the field from one that only ever ran on a laptop."
-      />
+    <section
+      id="principles"
+      className={cn("flex flex-col gap-8", className)}
+    >
+      <div className="flex max-w-[760px] flex-col gap-4">
+        <SectionHead kicker="How I work" title="Four rules the work keeps proving right" />
+        <p className="text-[15px] leading-[1.65] text-neutral-300 sm:text-base">
+          Not a methodology. Just the decisions that separate a system that
+          survives contact with the field from one that only ever ran on a
+          laptop.
+        </p>
+      </div>
 
-      {/*
-        * Four rules are prose, not four objects to pick between, so they lost
-        * the card chrome. A rule above each one carries the separation the
-        * borders used to, and the index sits in the margin where it reads as
-        * numbering rather than as a badge.
-        */}
-      <RevealGroup
-        as="ul"
-        className="mt-12 grid gap-x-12 gap-y-10 sm:mt-14 sm:grid-cols-2"
-        stagger={0.08}
-      >
+      <RevealGroup as="ul" className="grid gap-4 md:grid-cols-2" stagger={0.08}>
         {principles.map((principle) => (
-          <RevealItem
-            as="li"
-            key={principle.index}
-            className="border-t border-line-soft pt-6"
-          >
-            <span
-              aria-hidden
-              className="font-mono text-xs tracking-[0.18em] text-accent/70"
-            >
+          <RevealItem as="li" key={principle.index} className="flex">
+            {/* Inner box: the reveal animates its own transform, which would
+                otherwise cancel the hover lift. */}
+            <div className="pf-panel pf-green-hover flex w-full flex-col gap-3 px-6 pt-7 pb-6">
+            <span className="pf-hairline" aria-hidden />
+            <span aria-hidden className="text-[13px] tracking-[0.14em] text-warm">
               {principle.index}
             </span>
-            <h3 className="mt-3 text-lg leading-snug text-pretty text-fg sm:text-xl">
+            <h3 className="text-xl leading-snug font-medium tracking-[-0.015em] text-pretty text-fg">
               {principle.title}
             </h3>
-            <p className="mt-3 max-w-prose font-sans text-sm leading-relaxed text-muted sm:text-[0.9375rem]">
+            <p className="text-[15px] leading-[1.65] text-neutral-300">
               {principle.body}
             </p>
+            </div>
           </RevealItem>
         ))}
       </RevealGroup>

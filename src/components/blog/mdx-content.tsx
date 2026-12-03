@@ -7,7 +7,9 @@ import rehypePrettyCode, {
 } from "rehype-pretty-code";
 
 const prettyCodeOptions: PrettyCodeOptions = {
-  theme: "github-dark-default",
+  // Both themes are emitted as CSS variables (--shiki-dark / --shiki-light) on
+  // every token; globals.css picks one from html[data-theme].
+  theme: { dark: "github-dark-default", light: "github-light-default" },
   // globals.css owns the surface colour so code blocks match the site.
   keepBackground: false,
   // Block only — a bare string here would also highlight inline code, which
@@ -26,17 +28,17 @@ function Callout({
   children: ReactNode;
   type?: "note" | "warning";
 }) {
+  const warning = type === "warning";
+
   return (
-    <aside
-      className={
-        "not-prose my-7 rounded-xl border-l-2 bg-bg-soft px-5 py-4 text-sm leading-relaxed " +
-        (type === "warning"
-          ? "border-l-amber-400/70 text-muted"
-          : "border-l-accent text-muted")
-      }
-    >
-      <p className="mb-2 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-faint">
-        {type === "warning" ? "Careful" : "Note"}
+    <aside className="not-prose pf-panel my-8 px-6 pt-6 pb-5 text-[15px] leading-relaxed text-neutral-300 [&>p+p]:mt-3">
+      <span aria-hidden className="pf-hairline" />
+      <p className="mb-2.5 flex items-center gap-2 text-xs text-neutral-500">
+        <span
+          aria-hidden
+          className={`pf-dot ${warning ? "pf-dot-warm" : "pf-dot-green"}`}
+        />
+        {warning ? "Careful" : "Note"}
       </p>
       {children}
     </aside>
@@ -49,7 +51,6 @@ function Anchor({ href = "", ...props }: ComponentPropsWithoutRef<"a">) {
   return (
     <a
       href={href}
-      className="text-accent"
       target={external ? "_blank" : undefined}
       rel={external ? "noreferrer noopener" : undefined}
       {...props}
@@ -57,16 +58,10 @@ function Anchor({ href = "", ...props }: ComponentPropsWithoutRef<"a">) {
   );
 }
 
+// Headings, rules and the rest are styled by .prose-terminal in globals.css.
 const components = {
   a: Anchor,
   Callout,
-  h2: (props: ComponentPropsWithoutRef<"h2">) => (
-    <h2 className="scroll-mt-24" {...props} />
-  ),
-  h3: (props: ComponentPropsWithoutRef<"h3">) => (
-    <h3 className="scroll-mt-24" {...props} />
-  ),
-  hr: () => <hr className="my-10 border-line-soft" />,
 };
 
 export async function MdxContent({ source }: { source: string }) {

@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
-import { ArrowRight, Download } from "lucide-react";
-import { CertificationList } from "@/components/experience/certification-list";
+import { ArrowRightIcon, DownloadSimpleIcon } from "@phosphor-icons/react/ssr";
+import {
+  CertificationList,
+  certificationsWithoutPreview,
+} from "@/components/experience/certification-list";
 import { EducationList } from "@/components/experience/education-list";
 import { Timeline } from "@/components/experience/timeline";
+import { Certificates } from "@/components/portfolio/certificates";
+import { Page, PageIntro, SectionHead } from "@/components/portfolio/primitives";
 import { ButtonLink, buttonClasses } from "@/components/ui/button";
-import { Reveal } from "@/components/ui/reveal";
-import { PageHeader, Section, SectionHeading } from "@/components/ui/section";
 import {
   certifications,
   education,
@@ -30,120 +33,109 @@ export const metadata: Metadata = {
 };
 
 export default function ExperiencePage() {
+  const withoutPreview = certificationsWithoutPreview(certifications);
 
   return (
-    <>
-      <PageHeader
-        eyebrow="experience"
+    <Page>
+      <PageIntro
+        kicker="03 — Experience"
         title="Experience"
-        lead="Applied machine learning inside a health-research lab in Dar es Salaam, alongside a Computer Science degree. Dates, tools, and the work itself."
+        lede="Applied machine learning inside a health-research lab in Dar es Salaam, alongside a Computer Science degree. Dates, tools, and the work itself."
       >
         {leadRole && (
-          <dl className="flex flex-wrap gap-x-10 gap-y-5 font-mono text-xs">
+          <dl className="xp-facts">
             <div>
-              <dt className="uppercase tracking-[0.14em] text-faint">Role</dt>
-              <dd className="mt-1.5 text-fg">{leadRole.title}</dd>
+              <dt>Role</dt>
+              <dd>{leadRole.title}</dd>
             </div>
             <div>
-              <dt className="uppercase tracking-[0.14em] text-faint">Period</dt>
-              <dd className="mt-1.5 text-fg">{leadRole.period}</dd>
+              <dt>Period</dt>
+              <dd>{leadRole.period}</dd>
             </div>
             <div>
-              <dt className="uppercase tracking-[0.14em] text-faint">
-                Based in
-              </dt>
-              <dd className="mt-1.5 text-fg">{siteConfig.location}</dd>
+              <dt>Based in</dt>
+              <dd>{siteConfig.location}</dd>
             </div>
             <div>
-              <dt className="uppercase tracking-[0.14em] text-faint">
-                Available
-              </dt>
-              <dd className="mt-1.5 text-fg">
-                {siteConfig.availability.short}
-              </dd>
+              <dt>Available</dt>
+              <dd>{siteConfig.availability.short}</dd>
             </div>
           </dl>
         )}
-      </PageHeader>
+      </PageIntro>
 
-      <Section id="roles">
-        <SectionHeading
-          index="01"
-          eyebrow="experience"
-          title="Roles"
-          description="Model work measured against deployment constraints: offline devices, explainability requirements, and datasets assembled across institutions."
+      <section id="roles" className="xp-section pf-block">
+        <div className="flex flex-col gap-3">
+          <SectionHead kicker="Roles" title="Where the models ship" />
+          <p className="xp-section-lede">
+            Model work measured against deployment constraints: offline
+            devices, explainability requirements, and datasets assembled across
+            institutions.
+          </p>
+        </div>
+        <Timeline roles={roles} />
+      </section>
+
+      <section id="education" className="xp-section pf-block">
+        <SectionHead
+          kicker="Education, certifications & training"
+          title="The formal track behind the work"
         />
-        <Timeline roles={roles} className="mt-12 max-w-3xl sm:mt-16" />
-      </Section>
+        <EducationList items={education} />
 
-      <Section id="education">
-        <SectionHeading
-          index="02"
-          eyebrow="education"
-          title="Education"
-          description="The formal track behind the engineering work."
-        />
-        <EducationList items={education} className="mt-10 max-w-4xl sm:mt-12" />
-      </Section>
-
-      {/*
-        * Rendered only when there is something to list. An empty certifications
-        * array would otherwise leave a numbered heading above blank space, which
-        * reads as a page that failed to load rather than a section with nothing
-        * in it yet.
-        */}
-      {certifications.length > 0 && (
-        <Section id="certifications">
-          <SectionHeading
-            index="03"
-            eyebrow="certifications"
-            title="Certifications"
-            description="Credentials earned alongside the degree and the lab work. Where a certificate exists, the title opens it."
-          />
-          <CertificationList
-            items={certifications}
-            className="mt-10 max-w-4xl sm:mt-12"
-          />
-        </Section>
-      )}
-
-      <Section className="pt-0 sm:pt-0">
-        <Reveal>
-          <div className="relative overflow-hidden rounded-2xl border border-line bg-bg-soft p-6 sm:p-10">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 dot-field mask-fade opacity-40"
-            />
-            <div className="relative flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
-              <div className="max-w-md">
-                <p className="eyebrow">{"// cv"}</p>
-                <h2 className="mt-4 text-2xl text-gradient sm:text-3xl">
-                  The full record, on one page
-                </h2>
-                <p className="mt-4 text-sm leading-relaxed text-muted">
-                  Every role, project, and tool in PDF form. Or skip the
-                  document and start a conversation.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href={siteConfig.cv.href}
-                  download={siteConfig.cv.filename}
-                  className={buttonClasses({ size: "lg" })}
-                >
-                  <Download className="size-4" aria-hidden />
-                  Download CV
-                </a>
-                <ButtonLink href="/contact" variant="ghost" size="lg">
-                  Get in touch
-                  <ArrowRight className="size-4" aria-hidden />
-                </ButtonLink>
-              </div>
+        {/*
+          * Rendered only when there is something to list, so an empty
+          * certifications array never leaves a heading above blank space.
+          */}
+        {certifications.length > 0 && (
+          <div id="certifications" className="flex scroll-mt-28 flex-col gap-4 pt-6">
+            <div className="flex flex-col gap-1.5">
+              <h3 className="pf-h3">Certifications</h3>
+              <p className="text-[15px] leading-relaxed text-neutral-300">
+                Credentials earned alongside the degree and the lab work. Select
+                one to preview the certificate.
+              </p>
             </div>
+            <Certificates />
+            <CertificationList items={withoutPreview} />
           </div>
-        </Reveal>
-      </Section>
-    </>
+        )}
+      </section>
+
+      <section className="xp-section">
+        <div className="pf-panel flex flex-col gap-8 p-6 sm:flex-row sm:items-end sm:justify-between sm:p-10">
+          <span className="pf-hairline" aria-hidden />
+          <div className="flex max-w-md flex-col gap-3">
+            <span className="card-kicker pf-kicker">
+              <span className="pf-metal-bar" aria-hidden />
+              CV
+            </span>
+            <h2 className="text-[28px] tracking-[-0.02em] sm:text-[32px]">
+              The full record, on one page
+            </h2>
+            <p className="text-[15px] leading-relaxed text-neutral-300">
+              Every role, project, and tool in PDF form. Or skip the document
+              and start a conversation.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href={siteConfig.cv.href}
+              download={siteConfig.cv.filename}
+              className={buttonClasses({ size: "lg" })}
+            >
+              <DownloadSimpleIcon size={16} aria-hidden />
+              Download CV
+            </a>
+            <ButtonLink href="/contact" variant="secondary" size="lg">
+              Get in touch
+              <ArrowRightIcon size={16} aria-hidden />
+            </ButtonLink>
+          </div>
+        </div>
+      </section>
+    </Page>
   );
 }
+

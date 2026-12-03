@@ -1,5 +1,7 @@
+import type { ReactNode } from "react";
 import { education, leadRole, roles } from "@/lib/data/experience";
 import { languages, siteConfig } from "@/lib/site";
+import { Status } from "@/components/portfolio/primitives";
 import { cn } from "@/lib/utils";
 
 /**
@@ -69,62 +71,68 @@ const facts: Fact[] = [
   },
 ];
 
+/** One label / value / meta row of the panel. */
+function FactRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="grid gap-1 py-3.5 xs:grid-cols-[6.5rem_minmax(0,1fr)] xs:gap-4">
+      <dt className="text-xs text-faint xs:pt-px">{label}</dt>
+      <dd className="min-w-0">{children}</dd>
+    </div>
+  );
+}
+
+/**
+ * Quick facts as a design panel: green-metal hairline on top, ruled rows,
+ * amber for the organisation behind the current role.
+ */
 export function QuickFacts({ className }: { className?: string }) {
   return (
     <section
       aria-labelledby="quick-facts-heading"
-      className={cn(
-        "rounded-xl border border-line bg-surface/50 px-5 py-4 sm:px-6 sm:py-5",
-        className,
-      )}
+      className={cn("pf-panel px-5 pt-5 pb-2", className)}
     >
+      <span className="pf-hairline" aria-hidden />
       <h2
         id="quick-facts-heading"
-        className="flex items-center gap-3 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-faint"
+        className="flex items-center gap-2.5 text-xs font-normal tracking-[0.1em] text-accent uppercase"
       >
+        <span className="pf-metal-bar" aria-hidden />
         Quick facts
-        <span aria-hidden className="h-px flex-1 bg-line-soft" />
       </h2>
 
-      <dl className="mt-1 divide-y divide-line-soft">
+      <dl className="mt-2 divide-y divide-line-soft">
         {facts.map((fact) => (
-          <div
-            key={fact.label}
-            className="grid gap-1 py-3.5 sm:grid-cols-[6.5rem_1fr] sm:gap-4"
-          >
-            <dt className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-faint sm:pt-0.5">
-              {fact.label}
-            </dt>
-            <dd className="min-w-0">
-              <span className="block font-mono text-sm leading-snug text-fg">
-                {fact.value}
+          <FactRow key={fact.label} label={fact.label}>
+            {fact.label === "Available" ? (
+              <Status>
+                <span className="text-sm text-fg">{fact.value}</span>
+              </Status>
+            ) : (
+              <span className="block text-sm leading-snug text-fg">{fact.value}</span>
+            )}
+            {fact.meta && (
+              <span
+                className={cn(
+                  "mt-1 block text-xs leading-snug",
+                  fact.label === "Currently" ? "text-warm" : "text-faint",
+                )}
+              >
+                {fact.meta}
               </span>
-              {fact.meta && (
-                <span className="mt-1 block font-mono text-[0.6875rem] leading-snug text-faint">
-                  {fact.meta}
-                </span>
-              )}
-            </dd>
-          </div>
+            )}
+          </FactRow>
         ))}
 
-        <div className="grid gap-1 py-3.5 sm:grid-cols-[6.5rem_1fr] sm:gap-4">
-          <dt className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-faint sm:pt-0.5">
-            Languages
-          </dt>
-          <dd className="min-w-0 space-y-1.5">
+        <FactRow label="Languages">
+          <span className="flex flex-col gap-1.5">
             {languages.map((language) => (
-              <span key={language.name} className="block">
-                <span className="font-mono text-sm leading-snug text-fg">
-                  {language.name}
-                </span>
-                <span className="ml-2 font-mono text-[0.6875rem] leading-snug text-faint">
-                  {language.level}
-                </span>
+              <span key={language.name} className="block leading-snug">
+                <span className="text-sm text-fg">{language.name}</span>
+                <span className="ml-2 text-xs text-faint">{language.level}</span>
               </span>
             ))}
-          </dd>
-        </div>
+          </span>
+        </FactRow>
       </dl>
     </section>
   );

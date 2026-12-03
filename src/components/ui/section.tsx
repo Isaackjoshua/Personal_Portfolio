@@ -52,20 +52,18 @@ export function SectionHeading({
         className,
       )}
     >
-      <p className="eyebrow flex items-center gap-2">
-        <span className="text-faint">{index ? `// ${index}` : "//"}</span>
-        <span>{eyebrow}</span>
-        <span
-          aria-hidden
-          className={cn(
-            "h-px flex-1 bg-linear-to-r from-line to-transparent",
-            align === "center" && "hidden",
-          )}
-        />
-      </p>
-      <h2 className="mt-4 text-3xl sm:text-4xl text-gradient">{title}</h2>
+      <span
+        className={cn(
+          "card-kicker pf-kicker",
+          align === "center" && "justify-center",
+        )}
+      >
+        <span className="pf-metal-bar" aria-hidden />
+        {index ? `${index} — ${eyebrow}` : eyebrow}
+      </span>
+      <h2 className="pf-h2 mt-2">{title}</h2>
       {description && (
-        <p className="mt-4 text-base leading-relaxed text-muted">
+        <p className="mt-4 text-base leading-relaxed text-neutral-400">
           {description}
         </p>
       )}
@@ -89,29 +87,16 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="relative overflow-hidden border-b border-line-soft">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 grid-field mask-fade opacity-60"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[42rem] -translate-x-1/2 rounded-full bg-accent/8 blur-[100px]"
-      />
-      <div className="container-wide relative pt-32 pb-14 sm:pt-40 sm:pb-20">
-        <Reveal>
-          <p className="eyebrow">{eyebrow}</p>
-          <h1 className="mt-4 text-4xl sm:text-5xl lg:text-6xl text-gradient">
-            {title}
-          </h1>
-          {lead && (
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
-              {lead}
-            </p>
-          )}
-          {children && <div className="mt-8">{children}</div>}
-        </Reveal>
-      </div>
+    <header className="container-wide pt-32 pb-12 sm:pt-40 sm:pb-16">
+      <Reveal className="pf-page-head">
+        <span className="card-kicker pf-kicker">
+          <span className="pf-metal-bar" aria-hidden />
+          {eyebrow}
+        </span>
+        <h1>{title}</h1>
+        {lead && <p className="pf-page-lede">{lead}</p>}
+        {children && <div className="mt-4">{children}</div>}
+      </Reveal>
     </header>
   );
 }

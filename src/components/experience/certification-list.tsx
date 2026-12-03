@@ -1,91 +1,71 @@
-import { ArrowUpRight } from "lucide-react";
-import { RevealGroup, RevealItem } from "@/components/ui/reveal";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
+import { certificates as previewable } from "@/components/portfolio/content";
 import type { Certification } from "@/lib/data/experience";
-import { cn } from "@/lib/utils";
+import "./experience.css";
 
 /**
- * Matches EducationList: a ruled record keyed on the date, not a card grid.
- * The two sections sit directly above and below each other on /experience, so
- * they have to agree — two different treatments for two lists of credentials
- * would read as an accident.
+ * Certifications that the home page's <Certificates /> grid (with its image
+ * pop-up) does not carry. Matched on the hosted PDF or the name, so an entry
+ * only shows here once — normally this returns nothing.
  */
-export function CertificationList({
-  items,
-  className,
-}: {
-  items: Certification[];
-  className?: string;
-}) {
+export function certificationsWithoutPreview(items: Certification[]) {
+  return items.filter(
+    (item) =>
+      !previewable.some(
+        (cert) =>
+          (item.document && cert.pdf === item.document) ||
+          cert.title.toLowerCase().includes(item.name.toLowerCase()),
+      ),
+  );
+}
+
+/**
+ * The same card as the certificate grid, minus the pop-up: the issuer's
+ * verification page wins when there is one (it proves the credential), a
+ * hosted copy is the fallback (it only shows it).
+ */
+export function CertificationList({ items }: { items: Certification[] }) {
+  if (items.length === 0) return null;
   return (
-    <RevealGroup
-      as="ul"
-      stagger={0.08}
-      className={cn("border-t border-line-soft", className)}
-    >
+    <ul className="pf-certs">
       {items.map((item) => {
-        /*
-         * The issuer's own verification page wins when there is one: it is
-         * checked against the body that awarded it. A copy hosted here is the
-         * fallback — it shows the document without proving it, so the label
-         * says "view", not "verify".
-         */
         const link = item.url
-          ? { href: item.url, label: "verify with the issuer, opens in a new tab" }
+          ? { href: item.url, label: "Verify", sr: "verify with the issuer, opens in a new tab" }
           : item.document
-            ? {
-                href: item.document,
-                label: "view the certificate, PDF, opens in a new tab",
-              }
+            ? { href: item.document, label: "View", sr: "view the certificate, PDF, opens in a new tab" }
             : null;
 
         return (
-          <RevealItem
-            as="li"
+          <li
             key={`${item.name}-${item.issuer}`}
-            className="group grid gap-x-8 gap-y-2 border-b border-line-soft py-6 sm:grid-cols-[11rem_minmax(0,1fr)] sm:py-7 lg:grid-cols-[14rem_minmax(0,1fr)]"
+            className="pf-panel pf-green-hover pf-cert xp-cert"
           >
-            <p className="font-mono text-xs uppercase tracking-[0.14em] text-faint">
+            <span className="pf-hairline" aria-hidden />
+            <span className="pf-eyebrow">{item.issuer}</span>
+            <h4 className="pf-cert-title">
+              {link ? (
+                <a href={link.href} target="_blank" rel="noreferrer noopener">
+                  {item.name}
+                  <span className="sr-only"> ({link.sr})</span>
+                </a>
+              ) : (
+                item.name
+              )}
+            </h4>
+            <span className="pf-cert-foot">
               {item.issued}
               {item.expires ? ` — ${item.expires}` : ""}
-            </p>
-
-            <div className="min-w-0">
-              <h3 className="text-base text-pretty sm:text-lg">
-                {link ? (
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="inline-flex items-start gap-1.5 transition-colors duration-200 hover:text-accent"
-                  >
-                    <span className="link-underline">{item.name}</span>
-                    <ArrowUpRight
-                      className="mt-1 size-3.5 shrink-0 text-faint transition-colors duration-200 group-hover:text-accent"
-                      strokeWidth={1.75}
-                      aria-hidden
-                    />
-                    <span className="sr-only"> ({link.label})</span>
-                  </a>
-                ) : (
-                  item.name
-                )}
-              </h3>
-
-              <p className="mt-1.5 text-pretty text-sm leading-relaxed text-muted">
-                {item.issuer}
-              </p>
-
-              {/* Only when there is nothing to click — beside a working link
-                  the ID is noise the reader cannot act on. */}
-              {!link && item.credentialId && (
-                <p className="mt-2.5 font-mono text-xs text-accent">
-                  ID {item.credentialId}
-                </p>
+              {link ? (
+                <span aria-hidden>
+                  {link.label} <ArrowUpRightIcon size={14} />
+                </span>
+              ) : (
+                item.credentialId && <span>ID {item.credentialId}</span>
               )}
-            </div>
-          </RevealItem>
+            </span>
+          </li>
         );
       })}
-    </RevealGroup>
+    </ul>
   );
 }

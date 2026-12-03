@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Base surface. `interactive` adds the accent hairline + lift used on
- * project and post cards.
+ * Base surface (.pf-panel). `interactive` adds the green-metal hover used on
+ * the certificate and role cards.
  */
 export function Card({
   children,
@@ -19,10 +19,9 @@ export function Card({
   return (
     <Tag
       className={cn(
-        "relative rounded-xl border border-line bg-surface/50 backdrop-blur-[2px]",
-        interactive &&
-          "group transition-all duration-300 hover:border-accent/40 hover:bg-surface " +
-            "hover:shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)]",
+        // The design's panel; interactive ones take the green-metal hover.
+        "pf-panel",
+        interactive && "group pf-green-hover",
         className,
       )}
     >

@@ -1,15 +1,43 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { projects } from "@/lib/data/projects";
+import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react/ssr";
+import { projects, type Project } from "@/lib/data/projects";
 import { cn } from "@/lib/utils";
 
-const cardClasses =
-  "group flex h-full flex-col rounded-xl border border-line bg-surface/40 p-5 sm:p-6 " +
-  "transition-all duration-300 hover:border-accent/40 hover:bg-surface " +
-  "hover:shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)]";
-
-const labelClasses =
-  "flex items-center gap-2 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-faint";
+function NavCard({ project, direction }: { project: Project; direction: "previous" | "next" }) {
+  const next = direction === "next";
+  return (
+    <Link
+      href={`/projects/${project.slug}`}
+      className={cn(
+        "pf-panel pf-green-hover group flex h-full flex-col gap-2 p-6 no-underline",
+        next && "sm:items-end sm:text-right",
+      )}
+    >
+      <span aria-hidden className="pf-hairline" />
+      <span className="flex items-center gap-1.5 text-[12px] text-faint">
+        {!next && (
+          <ArrowLeftIcon
+            size={13}
+            aria-hidden="true"
+            className="transition-transform duration-300 group-hover:-translate-x-0.5"
+          />
+        )}
+        {next ? "Next project" : "Previous project"}
+        {next && (
+          <ArrowRightIcon
+            size={13}
+            aria-hidden="true"
+            className="transition-transform duration-300 group-hover:translate-x-0.5"
+          />
+        )}
+      </span>
+      <span className="text-[19px] font-medium leading-tight tracking-[-0.01em] text-fg">
+        {project.name}
+      </span>
+      <span className="card-kicker">{project.domain}</span>
+    </Link>
+  );
+}
 
 /**
  * Previous / next project at the foot of a case study. Wraps around the
@@ -26,52 +54,15 @@ export function ProjectNav({ slug }: { slug: string }) {
   const next = projects[(current + 1) % projects.length];
 
   return (
-    <nav
-      aria-label="More projects"
-      className="border-t border-line-soft bg-bg-soft/40"
-    >
-      <div className="container-wide py-10 sm:py-14">
-        <ul className="grid gap-4 sm:grid-cols-2 sm:gap-5">
-          <li className="min-w-0">
-            <Link href={`/projects/${previous.slug}`} className={cardClasses}>
-              <span className={labelClasses}>
-                <ArrowLeft
-                  aria-hidden
-                  className="size-3.5 transition-transform duration-300 group-hover:-translate-x-0.5"
-                />
-                Previous
-              </span>
-              <span className="mt-3 font-mono text-lg text-fg transition-colors duration-300 group-hover:text-accent">
-                {previous.name}
-              </span>
-              <span className="mt-1.5 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-faint">
-                {previous.domain}
-              </span>
-            </Link>
-          </li>
-
-          <li className="min-w-0">
-            <Link
-              href={`/projects/${next.slug}`}
-              className={cn(cardClasses, "sm:items-end sm:text-right")}
-            >
-              <span className={labelClasses}>
-                Next
-                <ArrowRight
-                  aria-hidden
-                  className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5"
-                />
-              </span>
-              <span className="mt-3 font-mono text-lg text-fg transition-colors duration-300 group-hover:text-accent">
-                {next.name}
-              </span>
-              <span className="mt-1.5 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-faint">
-                {next.domain}
-              </span>
-            </Link>
-          </li>
-        </ul>
-      </div>
+    <nav aria-label="More projects">
+      <ul className="grid gap-4 sm:grid-cols-2">
+        <li className="min-w-0">
+          <NavCard project={previous} direction="previous" />
+        </li>
+        <li className="min-w-0">
+          <NavCard project={next} direction="next" />
+        </li>
+      </ul>
     </nav>
   );
 }
