@@ -1,0 +1,1253 @@
+/* ---------------------------------------------------------------------------
+   Home page — "Nocturne" design system plus the portfolio's own tokens.
+
+   Every token is declared on `.pf` rather than :root because the rest of the
+   site's Tailwind theme already owns --color-bg, --color-surface and
+   --color-accent. Scoping keeps the two systems from overwriting each other.
+--------------------------------------------------------------------------- */
+
+.pf {
+  --color-bg: #161826;
+  --color-surface: #232532;
+  --color-text: #e9e9ed;
+  --color-accent: #9184d9;
+  --color-divider: color-mix(in srgb, #e9e9ed 16%, transparent);
+
+  --color-neutral-100: #f3f5fe;
+  --color-neutral-200: #e4e7f5;
+  --color-neutral-300: #cfd3e5;
+  --color-neutral-400: #b2b6ca;
+  --color-neutral-500: #9397ab;
+  --color-neutral-600: #75798c;
+  --color-neutral-700: #595d6c;
+  --color-neutral-800: #3f424d;
+  --color-neutral-900: #292b31;
+
+  --color-accent-100: #f5f4ff;
+  --color-accent-200: #e7e5fe;
+  --color-accent-300: #d2cefd;
+  --color-accent-400: #b5abfc;
+  --color-accent-500: #968ae0;
+  --color-accent-600: #796cbf;
+  --color-accent-700: #5d5294;
+  --color-accent-800: #423a6a;
+  --color-accent-900: #2b2741;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+
+  --shadow-sm: 0 0 0 1px #3f424d;
+  --shadow-md: 0 0 0 1px #595d6c, 0 6px 18px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 0 0 1px #9397ab, 0 16px 40px rgba(0, 0, 0, 0.65);
+
+  --warm: oklch(0.82 0.11 65);
+  --green: oklch(0.72 0.13 152);
+  --green-hi: oklch(0.86 0.1 150);
+  --metal: linear-gradient(
+    120deg,
+    oklch(0.42 0.1 154),
+    oklch(0.7 0.13 150) 40%,
+    oklch(0.46 0.1 155) 62%,
+    oklch(0.62 0.12 151)
+  );
+  --h-coral: oklch(0.52 0.13 42 / 0.6);
+  --h-amber: oklch(0.74 0.12 68 / 0.38);
+  --h-warmbase: oklch(0.3 0.06 40);
+  --h-spotcore: oklch(0.88 0.09 70 / 0.26);
+  --h-edge: oklch(0.84 0.1 65 / 0.32);
+
+  --pf-pad: max(clamp(20px, 5vw, 64px), calc((100vw - 1320px) / 2));
+
+  color-scheme: dark;
+  position: relative;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 70% 60% at 70% 30%, var(--color-accent-900), transparent 70%),
+    var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  font-weight: 400;
+  transition: background-color 0.4s ease;
+}
+
+html[data-theme="light"] .pf {
+  color-scheme: light;
+  --color-bg: #f3f2f8;
+  --color-surface: #ffffff;
+  --color-text: #1c1e2b;
+  --color-accent: #6253b8;
+  --color-divider: color-mix(in srgb, #1c1e2b 14%, transparent);
+  --color-neutral-100: #22242c;
+  --color-neutral-200: #33363f;
+  --color-neutral-300: #464a57;
+  --color-neutral-400: #5a5e6e;
+  --color-neutral-500: #6b6f82;
+  --color-neutral-600: #8d91a4;
+  --color-neutral-700: #c3c7d6;
+  --color-neutral-800: #dfe1ec;
+  --color-neutral-900: #eceef5;
+  --color-accent-100: #2b2741;
+  --color-accent-200: #3d3466;
+  --color-accent-300: #4f41a0;
+  --color-accent-400: #6253b8;
+  --color-accent-500: #8173d4;
+  --color-accent-600: #a89def;
+  --color-accent-700: #cbc4fb;
+  --color-accent-800: #e2defd;
+  --color-accent-900: #efedfe;
+  --shadow-sm: 0 0 0 1px #dfe1ec;
+  --shadow-md: 0 0 0 1px #d3d6e4, 0 6px 18px rgba(40, 36, 80, 0.12);
+  --shadow-lg: 0 0 0 1px #c3c7d6, 0 16px 40px rgba(40, 36, 80, 0.16);
+  --warm: oklch(0.6 0.15 52);
+  --green: oklch(0.58 0.14 152);
+  --green-hi: oklch(0.44 0.12 152);
+  --h-coral: oklch(0.82 0.1 42 / 0.55);
+  --h-amber: oklch(0.9 0.09 78 / 0.6);
+  --h-warmbase: oklch(0.95 0.03 60);
+  --h-spotcore: oklch(0.86 0.1 70 / 0.35);
+  --h-edge: oklch(0.78 0.12 65 / 0.4);
+}
+
+/* The badge is a physical object: it keeps the dark palette in both themes. */
+html[data-theme="light"] .pf [data-badge] {
+  --color-bg: #161826;
+  --color-surface: #232532;
+  --color-text: #e9e9ed;
+  --color-accent: #9184d9;
+  --color-neutral-300: #cfd3e5;
+  --color-neutral-400: #b2b6ca;
+  --color-neutral-500: #9397ab;
+  --color-neutral-800: #3f424d;
+  --color-neutral-900: #292b31;
+  --color-accent-100: #f5f4ff;
+  --color-accent-300: #d2cefd;
+  --color-accent-800: #423a6a;
+  --warm: oklch(0.82 0.11 65);
+  color: var(--color-text);
+}
+
+html[data-theme="light"] .pf [data-blend] {
+  mix-blend-mode: multiply !important;
+}
+
+/* Overscroll and the area behind the fixed layers. */
+html:has(.pf),
+html:has(.pf) body {
+  background: #161826;
+  transition: background-color 0.4s ease;
+}
+html[data-theme="light"]:has(.pf),
+html[data-theme="light"]:has(.pf) body {
+  background: #f3f2f8;
+}
+
+/* ---- base ---------------------------------------------------------------- */
+
+.pf :is(h1, h2, h3, h4) {
+  font-family: inherit;
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  margin: 0;
+  text-wrap: pretty;
+}
+.pf p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.pf a {
+  color: var(--color-accent);
+  text-underline-offset: 3px;
+}
+.pf a:hover {
+  color: var(--color-accent-400);
+}
+.pf :focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.pf ::selection {
+  background: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  color: inherit;
+}
+
+/* ---- Nocturne components ------------------------------------------------- */
+
+.pf .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--color-text);
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 5.6px 10.08px;
+  border-radius: var(--radius-md);
+  transition: background 0.2s, border-color 0.2s;
+}
+.pf .btn svg {
+  display: block;
+}
+.pf .btn-primary {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.pf .btn-primary:hover {
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+.pf .btn-secondary {
+  border-color: var(--color-divider);
+}
+.pf .btn-secondary:hover {
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-text) 7%, transparent);
+}
+
+.pf .card-kicker {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.pf .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  padding: 3px 10px;
+  border-radius: 6px;
+}
+.pf .tag-accent {
+  background: var(--color-accent-800);
+  color: var(--color-accent-100);
+}
+.pf .tag-neutral {
+  background: var(--color-neutral-800);
+  color: var(--color-neutral-100);
+}
+
+/* ---- shared pieces ------------------------------------------------------- */
+
+.pf-metal-bar {
+  width: 22px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--metal);
+  flex: none;
+}
+.pf-hairline {
+  position: absolute;
+  top: 0;
+  left: 20px;
+  right: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--metal);
+  pointer-events: none;
+}
+
+.pf-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+}
+.pf-dot-green {
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+.pf-dot-warm {
+  background: var(--warm);
+  box-shadow: 0 0 8px var(--warm);
+}
+.pf-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--color-neutral-300);
+}
+
+.pf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: var(--color-neutral-200);
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-text) 9%, transparent);
+}
+
+.pf-link-row {
+  display: flex;
+  gap: 16px;
+}
+.pf-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+/* Hover used by certificate cards, role cards and the degree card. */
+.pf-green-hover {
+  transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+}
+.pf-green-hover:hover {
+  border-color: oklch(0.7 0.13 150 / 0.55);
+  box-shadow: 0 0 22px -8px oklch(0.7 0.13 150 / 0.5);
+  transform: translateY(-2px);
+}
+
+.pf-panel {
+  position: relative;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+  overflow: hidden;
+}
+
+/* ---- layers -------------------------------------------------------------- */
+
+.pf-net {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.pf-focus {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-50%);
+  transform-origin: 0 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pf-focus-num {
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  color: var(--warm);
+}
+.pf-focus-label {
+  font-size: 40px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+/* ---- header -------------------------------------------------------------- */
+
+.pf-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 16px var(--pf-pad);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-text) 9%, transparent),
+    color-mix(in srgb, var(--color-text) 3%, transparent)
+  );
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-text) 10%, transparent),
+    0 8px 24px rgba(0, 0, 0, 0.25);
+}
+.pf .pf-brand {
+  font-weight: 500;
+  font-size: 16px;
+  margin-right: auto;
+  color: var(--color-text);
+  text-decoration: none;
+}
+.pf .pf-brand:hover {
+  color: var(--color-text);
+}
+.pf-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.pf .pf-nav a {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  font-size: 13px;
+  text-decoration: none;
+  color: var(--color-neutral-400);
+  transition: color 0.2s;
+}
+.pf .pf-nav a[aria-current="true"],
+.pf .pf-nav a:hover {
+  color: var(--color-accent-300);
+}
+.pf-nav-num {
+  font-size: 10px;
+  color: var(--color-neutral-600);
+}
+.pf-theme {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent);
+  transition: background 0.2s, transform 0.3s;
+}
+.pf-theme:hover {
+  background: color-mix(in srgb, var(--color-text) 12%, transparent);
+  transform: rotate(-15deg);
+}
+.pf-theme .pf-moon {
+  display: none;
+}
+html[data-theme="light"] .pf-theme .pf-sun {
+  display: none;
+}
+html[data-theme="light"] .pf-theme .pf-moon {
+  display: block;
+}
+.pf .pf-cv {
+  font-size: 13px;
+  color: var(--green-hi);
+  border: 1px solid oklch(0.7 0.13 150 / 0.6);
+  background: oklch(0.7 0.13 150 / 0.08);
+}
+.pf .pf-cv:hover {
+  color: var(--green-hi);
+  background: oklch(0.7 0.13 150 / 0.18);
+  border-color: var(--green);
+}
+
+/* ---- main + sections ----------------------------------------------------- */
+
+.pf-main {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.pf-section {
+  min-height: 115vh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(180px, 26vh, 280px) var(--pf-pad);
+}
+.pf-col {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  max-width: 760px;
+  pointer-events: auto;
+}
+.pf-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pf .pf-kicker {
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pf-h2 {
+  font-size: 40px;
+  letter-spacing: -0.025em;
+}
+
+/* ---- hero ---------------------------------------------------------------- */
+
+.pf-hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 120px var(--pf-pad) 64px;
+}
+.pf-hero-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 60% at 80% 18%, color-mix(in srgb, var(--color-accent-700) 70%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 55% at 8% 85%, color-mix(in srgb, var(--color-accent-800) 80%, transparent), transparent 70%),
+    radial-gradient(ellipse 40% 40% at 45% 40%, color-mix(in srgb, var(--color-neutral-600) 45%, transparent), transparent 75%),
+    linear-gradient(160deg, var(--color-neutral-700) 0%, var(--color-neutral-800) 45%, var(--color-neutral-900) 100%);
+}
+.pf-hero-edge {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 46vh;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  transform: translateY(110vh);
+}
+.pf-hero-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-accent-300) 55%, transparent) 1px,
+    transparent 1.6px
+  );
+  background-size: 28px 28px;
+  opacity: 0.9;
+  -webkit-mask-image: radial-gradient(circle 260px at 70% 40%, #000, transparent 75%);
+  mask-image: radial-gradient(circle 260px at 70% 40%, #000, transparent 75%);
+}
+.pf-hero-spot {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    circle 420px at 70% 40%,
+    color-mix(in srgb, var(--color-accent-500) 30%, transparent),
+    transparent 70%
+  );
+}
+.pf-hero-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 600px;
+}
+.pf-hero-copy h1 {
+  font-size: clamp(44px, 6.4vw, 84px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.pf-hero-lede {
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--color-neutral-300);
+  max-width: 500px;
+}
+.pf-hero-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--color-neutral-500);
+}
+
+/* ---- badge --------------------------------------------------------------- */
+
+.pf-badge-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  perspective: 1400px;
+}
+.pf-badge-drop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 280px;
+  height: 410px;
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.5);
+  filter: blur(22px);
+  transform-origin: 140px -22px;
+  transform: translate3d(-999px, -999px, 0);
+  pointer-events: none;
+}
+.pf-lanyard {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.pf-badge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 280px;
+  height: 410px;
+  transform-style: preserve-3d;
+  transform-origin: 140px -22px;
+  transform: translate3d(-999px, -999px, 0);
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  will-change: transform;
+  user-select: none;
+  --radius-lg: 18px;
+}
+.pf-badge-ring {
+  position: absolute;
+  left: 129px;
+  top: -26px;
+  width: 22px;
+  height: 30px;
+  border-radius: 10px 10px 8px 8px;
+  border: 3px solid oklch(0.86 0.1 80);
+  border-bottom-color: oklch(0.55 0.09 65);
+  border-right-color: oklch(0.68 0.1 70);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(0, 0, 0, 0.4);
+  transform: translateZ(3px);
+  pointer-events: none;
+}
+.pf-badge-clip {
+  position: absolute;
+  left: 134px;
+  top: -6px;
+  width: 12px;
+  height: 16px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, oklch(0.55 0.09 65), oklch(0.9 0.09 85) 45%, oklch(0.66 0.1 70));
+  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.5);
+  transform: translateZ(3px);
+  pointer-events: none;
+}
+.pf-badge-edge {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  background: oklch(0.26 0.06 156);
+}
+.pf-badge-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: var(--radius-lg);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
+    linear-gradient(125deg, oklch(0.34 0.08 155), oklch(0.52 0.12 152) 28%, oklch(0.31 0.07 156) 52%, oklch(0.46 0.11 152) 78%, oklch(0.29 0.06 157));
+  box-shadow:
+    inset 0 1px 0 oklch(0.85 0.1 150 / 0.55),
+    inset 0 0 0 1px oklch(0.75 0.1 150 / 0.3),
+    inset 0 -1px 0 oklch(0.2 0.05 156 / 0.8);
+  padding: 18px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+}
+.pf-badge-back {
+  visibility: hidden;
+  transform: translateZ(-5px) rotateY(180deg);
+  gap: 16px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
+    linear-gradient(235deg, oklch(0.34 0.08 155), oklch(0.52 0.12 152) 28%, oklch(0.31 0.07 156) 52%, oklch(0.46 0.11 152) 78%, oklch(0.29 0.06 157));
+}
+.pf-badge-slot {
+  align-self: center;
+  width: 44px;
+  height: 9px;
+  border-radius: 5px;
+  background: var(--color-neutral-900);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.7), 0 1px 0 color-mix(in srgb, var(--color-text) 10%, transparent);
+}
+.pf-badge-photo {
+  position: relative;
+  height: 196px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-neutral-900);
+  box-shadow: 0 0 0 2px oklch(0.8 0.08 150 / 0.55), 0 2px 6px rgba(0, 0, 0, 0.45);
+  isolation: isolate;
+  flex: none;
+}
+.pf-badge-photo img {
+  object-fit: cover;
+  object-position: 50% 22%;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.pf-badge-foot {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: oklch(0.88 0.04 150);
+}
+.pf-badge-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: var(--radius-lg);
+}
+.pf-badge-contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 13px;
+}
+.pf .pf-badge-contacts a {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  text-decoration: none;
+  color: var(--color-text);
+}
+.pf-badge-contacts a span {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: oklch(0.88 0.06 150);
+}
+
+/* ---- projects ------------------------------------------------------------ */
+
+.pf-intro {
+  margin: -12px 0 0 !important;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--color-neutral-400);
+  max-width: 620px;
+}
+.pf-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    radial-gradient(420px circle at var(--mx, 50%) var(--my, -20%), color-mix(in srgb, var(--color-accent-400) 13%, transparent), transparent 60%),
+    linear-gradient(160deg, color-mix(in srgb, var(--color-surface) 88%, transparent), color-mix(in srgb, var(--color-bg) 78%, transparent));
+  border: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-text) 8%, transparent),
+    0 12px 32px -18px rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.4s, box-shadow 0.4s;
+}
+.pf-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--color-accent-400) 38%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-text) 12%, transparent),
+    0 26px 60px -24px rgba(0, 0, 0, 0.8),
+    0 0 40px -12px color-mix(in srgb, var(--color-accent-500) 35%, transparent);
+}
+.pf-featured {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+.pf-featured-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px;
+}
+.pf-featured-body .pf-hairline {
+  left: 28px;
+  right: 28px;
+  box-shadow: 0 0 12px oklch(0.7 0.13 150 / 0.45);
+}
+.pf-pill {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--warm);
+  background: color-mix(in srgb, var(--warm) 12%, transparent);
+}
+.pf-featured h3 {
+  font-size: 32px;
+  letter-spacing: -0.025em;
+}
+.pf-featured-desc {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-neutral-300);
+}
+.pf-fact {
+  display: grid;
+  grid-template-columns: minmax(0, 90px) minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+  font-size: 13px;
+}
+.pf-fact-key {
+  color: var(--color-neutral-500);
+}
+.pf-fact-value {
+  color: var(--color-neutral-200);
+}
+.pf-featured-shot {
+  position: relative;
+  min-height: 340px;
+  background: radial-gradient(circle at 60% 40%, var(--color-accent-800), var(--color-neutral-900) 75%);
+  border-left: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+.pf-featured-shot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-bg) 45%, transparent), transparent 30%);
+}
+.pf-shot-img {
+  object-fit: cover;
+}
+.pf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+.pf-card-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(135deg, var(--color-accent-900), var(--color-neutral-900));
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+.pf-card-media::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 45%;
+  pointer-events: none;
+  background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 70%, transparent), transparent);
+}
+.pf-card-num {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  pointer-events: none;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--warm);
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.pf-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px 20px;
+}
+.pf-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.pf-card h4 {
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.pf-card-desc {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-neutral-300);
+}
+.pf-card-links {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--color-text) 7%, transparent);
+}
+
+/* ---- experience ---------------------------------------------------------- */
+
+.pf-role {
+  display: grid;
+  grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
+  gap: 12px 32px;
+  padding: 22px 20px;
+  margin: 0 -20px;
+}
+.pf-role-when {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 4px;
+}
+.pf-role-when > span:first-child {
+  font-size: 13px;
+  color: var(--color-neutral-400);
+}
+.pf-role-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pf-role-body h4 {
+  font-size: 20px;
+}
+.pf-role-org {
+  font-size: 14px;
+  color: var(--color-accent-300);
+}
+.pf-role ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--color-neutral-300);
+}
+.pf-role li {
+  text-wrap: pretty;
+}
+.pf-role .pf-chips {
+  padding-top: 4px;
+}
+
+.pf-edu {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.pf-edu h3 {
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+.pf-degree {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  align-items: center;
+  gap: 12px 24px;
+  padding: 20px 20px 18px;
+}
+.pf-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--warm);
+}
+.pf-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-text) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-text) 7%, transparent);
+}
+.pf-stat > span:first-child {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--warm);
+}
+.pf-stat > span:last-child {
+  font-size: 11px;
+  color: var(--color-neutral-400);
+}
+.pf-certs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+.pf-cert {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 16px 14px;
+  color: var(--color-text);
+  cursor: zoom-in;
+  text-align: left;
+  font: inherit;
+}
+.pf-cert .pf-hairline {
+  left: 16px;
+  right: 16px;
+}
+.pf-cert-title {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+.pf-cert-foot {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--color-neutral-400);
+}
+.pf-cert-foot > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-accent);
+}
+
+/* ---- certificate pop-up -------------------------------------------------- */
+
+.pf-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 4vh 4vw;
+  background: rgba(8, 9, 18, 0);
+  transition: background 0.5s ease, backdrop-filter 0.5s ease;
+  cursor: zoom-out;
+}
+.pf-modal-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(920px, 92vw);
+  height: min(680px, 84vh);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+  box-shadow: 0 40px 100px -20px rgba(0, 0, 0, 0.6), 0 0 60px -20px oklch(0.7 0.13 150 / 0.45);
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.pf-modal-panel .pf-hairline {
+  left: 24px;
+  right: 24px;
+}
+.pf-modal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 18px 24px;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+.pf-modal-title {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-right: auto;
+}
+.pf-modal-title > span:last-child {
+  font-size: 19px;
+  font-weight: 500;
+}
+.pf-modal-hint {
+  font-size: 12px;
+  color: var(--color-neutral-500);
+}
+.pf-modal-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: var(--color-neutral-900);
+}
+.pf-modal-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--color-neutral-500);
+}
+.pf-modal-body img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 20px;
+  box-sizing: border-box;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.35));
+}
+
+/* ---- skills -------------------------------------------------------------- */
+
+.pf-skills {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.pf-skill-row {
+  display: grid;
+  grid-template-columns: minmax(0, 170px) minmax(0, 1fr);
+  gap: 8px 24px;
+  align-items: start;
+}
+.pf-skill-row > span {
+  font-size: 14px;
+  color: var(--color-neutral-400);
+  padding-top: 3px;
+}
+
+/* ---- blog ---------------------------------------------------------------- */
+
+.pf-posts {
+  display: flex;
+  flex-direction: column;
+}
+.pf .pf-post {
+  display: grid;
+  grid-template-columns: minmax(0, 110px) minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+  padding: 16px 12px;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: var(--color-text);
+  transition: background 0.2s;
+}
+.pf .pf-post:hover {
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-text) 5%, transparent);
+}
+.pf-post .tag {
+  justify-self: start;
+}
+.pf-post-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pf-post-text > span:first-child {
+  font-size: 16px;
+}
+.pf-post-text > span:last-child {
+  font-size: 12px;
+  color: var(--color-neutral-500);
+}
+.pf-post-arrow {
+  color: var(--color-accent);
+}
+
+/* ---- contact ------------------------------------------------------------- */
+
+.pf-contact {
+  min-height: 110vh;
+  justify-content: space-between;
+  gap: 64px;
+  padding-bottom: 40px;
+}
+.pf-contact .pf-col {
+  gap: 24px;
+  max-width: 720px;
+}
+.pf-contact h2 {
+  font-size: clamp(36px, 5vw, 60px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+.pf-contact-lede {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--color-neutral-300);
+  max-width: 560px;
+}
+.pf .pf-contact-btn {
+  padding: 10px 16px;
+  font-size: 15px;
+}
+.pf-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: 14px;
+}
+.pf-contact-links a {
+  text-decoration: none;
+}
+.pf-whois {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-neutral-300);
+  max-width: 520px;
+}
+.pf-whois-key {
+  color: var(--warm);
+}
+.pf-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--color-neutral-500);
+  pointer-events: auto;
+}
+
+/* ---- responsive ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-card,
+  .pf-green-hover,
+  .pf-theme {
+    transition: none;
+  }
+}

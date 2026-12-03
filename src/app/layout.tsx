@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { HideOnHome } from "@/components/layout/hide-on-home";
 import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
@@ -76,11 +77,21 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    // The home page's inline theme script sets data-theme on <html> before
+    // hydration; suppressHydrationWarning lets React accept that attribute.
+    <html
+      lang="en"
+      className={`${inter.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
       <body className="min-h-dvh antialiased">
-        <Navbar />
+        <HideOnHome>
+          <Navbar />
+        </HideOnHome>
         <main id="main">{children}</main>
-        <Footer />
+        <HideOnHome>
+          <Footer />
+        </HideOnHome>
       </body>
     </html>
   );

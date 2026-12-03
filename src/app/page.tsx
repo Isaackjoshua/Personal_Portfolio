@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
-import { CapabilityStrip } from "@/components/home/capability-strip";
-import { ClosingCta } from "@/components/home/closing-cta";
-import { FeaturedWork } from "@/components/home/featured-work";
-import { Hero } from "@/components/home/hero";
+import { Portfolio } from "@/components/portfolio/portfolio";
 import { certifications } from "@/lib/data/experience";
 import { siteConfig } from "@/lib/site";
 import { jsonLd } from "@/lib/utils";
@@ -84,10 +81,7 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(personJsonLd) }}
       />
-      <Hero />
-      <CapabilityStrip />
-      <FeaturedWork />
-      <ClosingCta />
+      <Portfolio />
     </>
   );
 }
