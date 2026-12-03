@@ -1,0 +1,50 @@
+# Builds the site with OpenNext and deploys it to Cloudflare Workers on every
+# push to main. Same steps as `npm run deploy` locally.
+#
+# Needs one repository secret: CLOUDFLARE_API_TOKEN (Settings → Secrets and
+# variables → Actions), created from the "Edit Cloudflare Workers" template.
+# Runtime secrets such as RESEND_API_KEY live on the Worker itself and are not
+# touched by a deploy.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Never run two deploys at once; a newer push supersedes a queued one.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 34e078d9ce2cfa6e6559ff19c0bbe4bb
+    steps:
+      - name: Check the Cloudflare token is configured
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Add a CLOUDFLARE_API_TOKEN repository secret to enable deploys."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run typecheck
+
+      - name: Build and deploy
+        run: npm run deploy
