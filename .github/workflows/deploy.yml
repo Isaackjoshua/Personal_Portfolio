@@ -1,8 +1,9 @@
 # Builds the site with OpenNext and deploys it to Cloudflare Workers on every
 # push to main. Same steps as `npm run deploy` locally.
 #
-# Needs one repository secret: CLOUDFLARE_API_TOKEN (Settings → Secrets and
+# Needs one repository secret, CLOUDFARE_TOKEN (Settings → Secrets and
 # variables → Actions), created from the "Edit Cloudflare Workers" template.
+# Wrangler itself reads it as CLOUDFLARE_API_TOKEN, mapped below.
 # Runtime secrets such as RESEND_API_KEY live on the Worker itself and are not
 # touched by a deploy.
 name: Deploy
@@ -25,13 +26,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFARE_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: 34e078d9ce2cfa6e6559ff19c0bbe4bb
     steps:
       - name: Check the Cloudflare token is configured
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
-            echo "::error::Add a CLOUDFLARE_API_TOKEN repository secret to enable deploys."
+            echo "::error::Add a CLOUDFARE_TOKEN repository secret to enable deploys."
             exit 1
           fi
 
