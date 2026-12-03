@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getAllPosts } from "@/lib/blog";
 import { projects } from "@/lib/data/projects";
-import { navItems, siteConfig } from "@/lib/site";
+import { siteConfig } from "@/lib/site";
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
 
@@ -9,24 +9,11 @@ const origin = siteConfig.url.replace(/\/+$/, "");
 
 const url = (path: string) => `${origin}${path}`;
 
-/** How often each top-level route is expected to change, keyed by href. */
-const sectionFrequency: Record<string, SitemapEntry["changeFrequency"]> = {
-  "/about": "monthly",
-  "/projects": "monthly",
-  "/skills": "monthly",
-  "/experience": "monthly",
-  "/blog": "weekly",
-  "/contact": "yearly",
-};
-
-const sectionPriority: Record<string, number> = {
-  "/about": 0.8,
-  "/projects": 0.9,
-  "/skills": 0.7,
-  "/experience": 0.7,
-  "/blog": 0.8,
-  "/contact": 0.6,
-};
+/** The pages besides home that stand on their own: the two indexes. */
+const indexes = [
+  { path: "/projects", changeFrequency: "monthly", priority: 0.9 },
+  { path: "/blog", changeFrequency: "weekly", priority: 0.8 },
+] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const posts = getAllPosts();
@@ -49,11 +36,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 1,
   };
 
-  const sections: SitemapEntry[] = navItems.map((item) => ({
-    url: url(item.href),
-    lastModified: item.href === "/blog" ? blogUpdated : now,
-    changeFrequency: sectionFrequency[item.href] ?? "monthly",
-    priority: sectionPriority[item.href] ?? 0.7,
+  const sections: SitemapEntry[] = indexes.map((page) => ({
+    url: url(page.path),
+    lastModified: page.path === "/blog" ? blogUpdated : now,
+    changeFrequency: page.changeFrequency,
+    priority: page.priority,
   }));
 
   const projectRoutes: SitemapEntry[] = projects.map((project) => ({

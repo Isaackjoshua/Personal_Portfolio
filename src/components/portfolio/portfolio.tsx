@@ -3,6 +3,8 @@ import Link from "next/link";
 import { EnvelopeSimpleIcon } from "@phosphor-icons/react/ssr";
 import { getAllPosts } from "@/lib/blog";
 import { siteConfig } from "@/lib/site";
+import { ContactForm } from "@/components/contact/contact-form";
+import "@/components/contact/contact.css";
 import {
   featuredProject,
   postTagOverrides,
@@ -347,6 +349,7 @@ function Contact() {
             <span className="pf-whois-key">languages</span> ▸ English · Swahili
           </span>
         </div>
+        <ContactForm />
       </div>
       <footer className="pf-footer">
         <span>© 2026 {siteConfig.name} · Dar es Salaam</span>

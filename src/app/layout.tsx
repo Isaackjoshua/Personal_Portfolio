@@ -72,11 +72,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#161826" },
-    { media: "(prefers-color-scheme: light)", color: "#f3f2f8" },
-  ],
-  colorScheme: "dark light",
+  themeColor: "#f3f2f8",
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({
@@ -87,6 +84,7 @@ export default function RootLayout({
     // suppressHydrationWarning lets React accept that attribute.
     <html
       lang="en"
+      data-theme="light"
       className={`${inter.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >

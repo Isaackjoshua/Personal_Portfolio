@@ -84,6 +84,13 @@ const nextConfig: NextConfig = {
         destination: `${canonical.origin}/:path*`,
         permanent: true,
       },
+      // The site became one page: the old standalone sections now live on the
+      // home page, so their URLs land on the matching section.
+      { source: "/about", destination: "/#about", permanent: true },
+      { source: "/experience", destination: "/#experience", permanent: true },
+      { source: "/skills", destination: "/#stack", permanent: true },
+      { source: "/contact", destination: "/#contact", permanent: true },
+      { source: "/cv", destination: siteConfig.cv.href, permanent: true },
     ];
   },
   async headers() {

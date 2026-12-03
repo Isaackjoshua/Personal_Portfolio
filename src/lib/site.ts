@@ -46,12 +46,14 @@ export type NavItem = {
 };
 
 export const navItems: NavItem[] = [
-  { href: "/about", label: "About" },
-  { href: "/projects", label: "Projects" },
-  { href: "/experience", label: "Experience" },
-  { href: "/skills", label: "Skills" },
-  { href: "/blog", label: "Blog" },
-  { href: "/contact", label: "Contact" },
+  // The site is one page: every link is a section of the home page. Only the
+  // blog and the project case studies open pages of their own.
+  { href: "/#about", label: "About" },
+  { href: "/#projects", label: "Projects" },
+  { href: "/#experience", label: "Experience" },
+  { href: "/#stack", label: "Skills" },
+  { href: "/#writing", label: "Blog" },
+  { href: "/#contact", label: "Contact" },
 ];
 
 export const languages = [

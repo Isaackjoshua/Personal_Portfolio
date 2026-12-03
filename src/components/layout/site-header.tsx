@@ -8,16 +8,18 @@ import { siteConfig } from "@/lib/site";
 import { THEME_KEY } from "@/components/portfolio/theme";
 
 /**
- * The site's one header. On the home page the links jump to its sections and
- * follow the scroll; everywhere else they are the routes, marked by path.
+ * The site's one header. The site is a single page, so every link is one of
+ * its sections; on the home page the current one follows the scroll. The blog
+ * and the projects open pages of their own, and there the header marks the
+ * section they belong to.
  */
 const links = [
-  { section: "about", href: "/about", label: "About" },
-  { section: "projects", href: "/projects", label: "Projects" },
-  { section: "experience", href: "/experience", label: "Experience" },
-  { section: "stack", href: "/skills", label: "Skills" },
-  { section: "writing", href: "/blog", label: "Blog" },
-  { section: "contact", href: "/contact", label: "Contact" },
+  { section: "about", label: "About" },
+  { section: "projects", label: "Projects", owns: "/projects" },
+  { section: "experience", label: "Experience" },
+  { section: "stack", label: "Skills" },
+  { section: "writing", label: "Blog", owns: "/blog" },
+  { section: "contact", label: "Contact" },
 ];
 
 function currentTheme(): "light" | "dark" {
@@ -29,7 +31,7 @@ export function SiteHeader() {
   const home = pathname === "/";
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
-  const [theme, setTheme] = useState<"light" | "dark">("dark");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
 
   // Close the menu on navigation (state adjusted during render, not in an effect).
   const [lastPath, setLastPath] = useState(pathname);
@@ -77,11 +79,11 @@ export function SiteHeader() {
   const items = links.map((link, i) => {
     const current = home
       ? activeSection === link.section
-      : pathname === link.href || pathname.startsWith(link.href + "/");
+      : !!link.owns && (pathname === link.owns || pathname.startsWith(link.owns + "/"));
     return {
       ...link,
       num: `0${i + 1}`,
-      href: home ? `#${link.section}` : link.href,
+      href: home ? `#${link.section}` : `/#${link.section}`,
       current,
     };
   });
@@ -94,7 +96,7 @@ export function SiteHeader() {
       </>
     );
     const props = {
-      "aria-current": item.current ? (home ? ("true" as const) : ("page" as const)) : undefined,
+      "aria-current": item.current ? ("true" as const) : undefined,
       onClick: () => setOpen(false),
     };
     return home ? (
