@@ -201,6 +201,11 @@ export function NeuralNet() {
       const free = w - pad - colRight;
       const side = free >= 380;
       const narrow = !side;
+      // Phones: rather than shrinking the whole net to fit, it goes
+      // immersive. The net is drawn larger than the screen, the focused
+      // neuron glows in the top-right corner above the section heading, and
+      // the rest fans out behind the page, fading towards the text.
+      const compact = narrow && w < 700;
 
       // Where the scroll sits between section anchors: hold on a neuron, then
       // travel to the next. Every hand-off uses the same scroll distance,
@@ -232,14 +237,16 @@ export function NeuralNet() {
       zm =
         zm == null
           ? 1
-          : zm + (1 + (narrow ? 0.15 : 0.34) * hold - zm) * Math.min(1, dt * 4);
+          : zm + (1 + (compact ? 0.22 : narrow ? 0.15 : 0.34) * hold - zm) * Math.min(1, dt * 4);
       const base = Math.min(w * 0.95, h * 1.7);
       const f = side
         ? base * 1.12 * Math.max(0.7, Math.min(1, free / 552)) * zm
-        : base * (w < 600 ? 0.9 : 0.95) * zm;
+        : compact
+          ? Math.max(w * 1.9, Math.min(h, w * 2.6) * 0.95) * zm
+          : base * 0.95 * zm;
       const cr = side ? colRight : 0;
-      const Fx = side ? cr + free * 0.45 : w * (w < 600 ? 0.58 : 0.62),
-        Fy = h * (side ? 0.5 : w > h ? 0.42 : 0.3);
+      const Fx = side ? cr + free * 0.45 : w * (compact ? 0.74 : 0.62),
+        Fy = side ? h * 0.5 : compact ? Math.min(h * 0.2, 170) : h * (w > h ? 0.42 : 0.3);
       const lerp = (a: number, b: number) => a + (b - a) * k;
       const nA = g.nodes[TA.node],
         nB = g.nodes[TB.node];
@@ -269,7 +276,7 @@ export function NeuralNet() {
       const ssy = smoothScrollY(frame),
         p = Math.max(0, Math.min(1, (ssy - vh * 0.35) / (vh * 0.8))),
         e = p * p * (3 - 2 * p);
-      const op = e * (narrow ? 0.35 : 1);
+      const op = e * (side ? 1 : compact ? 0.7 : 0.35);
       canvas.style.opacity = op.toFixed(3);
       if (op < 0.01) {
         if (labelRef.current) {
@@ -300,7 +307,13 @@ export function NeuralNet() {
       const bx = Math.sin(t * 0.45) * 6,
         by = Math.sin(t * 0.7) * 9;
 
-      const fade = (x: number) => {
+      const fade = (x: number, y: number) => {
+        if (compact) {
+          // Strongest around the focused neuron at the top, thinning out
+          // over the text below it.
+          const v = Math.max(0, Math.min(1, (y - h * 0.24) / (h * 0.36)));
+          return 1 - 0.88 * v * v * (3 - 2 * v);
+        }
         if (narrow) return 1;
         const u = Math.max(0, Math.min(1, (x - (cr - 160)) / 280));
         return 0.22 + 0.78 * u * u * (3 - 2 * u);
@@ -320,7 +333,7 @@ export function NeuralNet() {
         n.sy = cam!.cy + by + q.y;
         n.s = q.s;
         n.z2 = q.z;
-        n.a = Math.max(0.18, Math.min(1, 0.62 - q.z * 0.28)) * fade(n.sx);
+        n.a = Math.max(0.18, Math.min(1, 0.62 - q.z * 0.28)) * fade(n.sx, n.sy);
         n.flash = Math.max(0, n.flash - dt * 1.6);
       });
 
