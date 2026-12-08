@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react/ssr";
 import { MdxContent } from "@/components/blog/mdx-content";
 import { PostMeta as PostMetaRow } from "@/components/blog/post-meta";
-import { Chips, Page, PageIntro } from "@/components/portfolio/primitives";
+import { Chips, PageIntro } from "@/components/portfolio/primitives";
 import "@/components/blog/blog.css";
 import {
   getAdjacentPosts,
@@ -111,14 +111,14 @@ export default async function PostPage({ params }: Params) {
   };
 
   return (
-    <Page>
-      <article className="flex flex-col gap-12">
+    <div className="pf-page">
+      <article className="pf-article">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLd(articleJsonLd) }}
         />
 
-        <div className="flex flex-col gap-8">
+        <div className="pf-article-head">
           <Link href="/blog" className="pf-blog-back">
             <ArrowLeftIcon size={14} aria-hidden="true" />
             All posts
@@ -131,7 +131,7 @@ export default async function PostPage({ params }: Params) {
           )}
 
           <PageIntro kicker="05 — Blog" title={post.title} lede={post.description}>
-            <div className="mt-3 flex flex-col gap-4">
+            <div className="pf-article-meta">
               <PostMetaRow
                 date={post.date}
                 readingTime={post.readingTime}
@@ -142,20 +142,20 @@ export default async function PostPage({ params }: Params) {
           </PageIntro>
         </div>
 
-        <div className="prose prose-terminal max-w-none">
+        <div className="pf-article-body prose prose-terminal max-w-none">
           <MdxContent source={post.content} />
         </div>
 
         {(previous || next) && (
           <nav
             aria-label="More posts"
-            className="flex flex-col gap-4 border-t border-line-soft pt-10 sm:flex-row"
+            className="pf-article-nav flex flex-col gap-4 border-t border-line-soft pt-10 sm:flex-row"
           >
             {previous && <AdjacentLink post={previous} direction="previous" />}
             {next && <AdjacentLink post={next} direction="next" />}
           </nav>
         )}
       </article>
-    </Page>
+    </div>
   );
 }

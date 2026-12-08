@@ -98,3 +98,69 @@
     color: var(--color-accent);
   }
 }
+
+/* Post page: one centred reading column. The title block is centred above
+   it; the body stays left-aligned inside the column so long text reads
+   easily, at a comfortable ~68 characters a line. */
+@layer components {
+  .pf-article {
+    width: 100%;
+    max-width: 720px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+  }
+  .pf-article-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    padding-bottom: 40px;
+    border-bottom: 1px solid var(--color-line-soft);
+    text-align: center;
+  }
+  .pf-article-head .pf-page-head {
+    align-items: center;
+    margin-inline: auto;
+  }
+  .pf-article-head .pf-page-head h1 {
+    font-size: clamp(34px, 4.6vw, 52px);
+    line-height: 1.08;
+  }
+  .pf-article-head .pf-page-lede {
+    margin-inline: auto;
+    max-width: 600px;
+    font-size: 18px;
+  }
+  .pf-article-head .pf-blog-back {
+    align-self: center;
+  }
+  .pf-article-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin-top: 10px;
+  }
+  .pf-article-meta > *,
+  .pf-article-meta .pf-chips {
+    justify-content: center;
+  }
+  .pf-article-body {
+    width: 100%;
+  }
+
+  @media (max-width: 560px) {
+    .pf-article {
+      gap: 40px;
+    }
+    .pf-article-head {
+      padding-bottom: 28px;
+      gap: 22px;
+    }
+    .pf-article-head .pf-page-lede {
+      font-size: 16px;
+    }
+  }
+}
