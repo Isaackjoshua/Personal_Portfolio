@@ -132,7 +132,7 @@ export const roles: {
 }[] = [
   {
     period: "Mar 2025 — Present",
-    title: "Machine Learning Intern",
+    title: "Machine Learning Engineer",
     org: "Emerging Technologies for Health (ETH) Lab, MUHAS · Dar es Salaam",
     bullets: [
       "Built Mwana AI, an on-device breast cancer ultrasound screening system — a multitask ResNet50 U-Net trained on 1,578 images, reaching 93% sensitivity and 0.96 AUROC; now being tested in hospital settings.",

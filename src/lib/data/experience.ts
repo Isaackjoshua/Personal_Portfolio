@@ -68,8 +68,8 @@ export const roles: Role[] = [
     stack: ["React", "Node.js", "Express", "PostgreSQL", "Prisma", "Twilio", "Infobip"],
   },
   {
-    title: "Machine Learning Intern",
-    subtitle: "Industrial Practical Training",
+    title: "Machine Learning Engineer",
+    subtitle: "Clinical machine learning",
     organisation:
       "Emerging Technologies for Healthcare (ETH) Lab, Muhimbili University of Health and Allied Sciences (MUHAS)",
     shortOrganisation: "ETH Lab, MUHAS",
